@@ -1,15 +1,5 @@
 BEGIN:VCALENDAR
 BEGIN:VEVENT
-SUMMARY:🎵 | Ok Goodnight\, The Anchoret\, Eve\, Système Féodal
-DTSTART:20261129T000000Z
-DTEND:20261129T030000Z
-DTSTAMP:20261129T000000Z
-UID:lpdvmns261128001
-DESCRIPTION:Tickets: https://lepointdevente.com/tickets/mns261128001\nArti
- sts: Ok Goodnight\, The Anchoret\, Eve\, Système Féodal
-LOCATION:Le Ministère\, 4521\, boul. Saint-Laurent
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:🎵 | Pélikel & Karcius
 DTSTART:20261209T003000Z
 DTEND:20261209T033000Z
