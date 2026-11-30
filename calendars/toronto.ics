@@ -108,6 +108,16 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/elder-north-american-tour
 LOCATION:The Opera House\, 735 Queen St. E.
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:🎵 | Omnivide - New Death Rising
+DTSTART:20270417T230000Z
+DTEND:20270418T020000Z
+DTSTAMP:20270417T230000Z
+UID:manualomnividenewdeathrising20270417
+DESCRIPTION:Tickets: https://dice.fm/event/kxpbe8-new-death-rising-2027-17
+ th-apr-the-garrison-toronto-tickets\nArtists: Omnivide - New Death Rising
+LOCATION:The Garrison
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:🎵 | Agalloch - Prepare the Ground
 DTSTART:20270605T230000Z
 DTEND:20270606T020000Z
