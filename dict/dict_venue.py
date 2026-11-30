@@ -82,6 +82,7 @@ VENUE_CITY = {
     "Coca-Cola Coliseum": "Toronto",
     "The Concert Hall": "Toronto",
     "The Danforth Music Hall": "Toronto",
+    "The Garrison": "Toronto",
     "Hard Luck Bar": "Toronto",
     "HISTORY": "Toronto",
     "Lee's Palace": "Toronto",
