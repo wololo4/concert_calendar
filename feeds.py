@@ -150,3 +150,15 @@ def handle_manual(feeds, src, artists):
         {"events": src.get("events", [])},
         "manual",
     ))
+
+
+@register_feed("festival_reminder")
+def handle_festival_reminder(feeds, src, artists):
+    # No events: opens a GitHub issue when a festival's lineup check is due.
+    feeds.append((
+        "festival_reminder",
+        "reminder",
+        "",
+        {"festivals": src.get("festivals", [])},
+        "festival_reminder",
+    ))
