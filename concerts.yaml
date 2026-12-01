@@ -196,13 +196,22 @@ sources:
       - name: Modified Ghost
         month: May
         url: https://modifiedghost.com/
+      - name: Terra Incognita
+        month: May
+        url: https://www.terraincognita.quebec/
       - name: Prepare The Ground
         month: June
         url: https://www.preparetheground.com/
+      - name: Progstorm
+        month: August
+        url: https://www.progstorm.com/
       - name: Envol et Macadam
         month: September
         url: https://envoletmacadam.com/
       - name: Messe des Morts
         month: October
         url: https://www.facebook.com/share/1G3KErwmiC/
+      - name: Quebec Prog Fest
+        month: November
+        url: https://quebecprogfest.ca/en/
         
