@@ -181,6 +181,9 @@ sources:
 
   - parser: festival_reminder
     festivals:
+      - name: Glacial Mutilation Festival
+        month: February
+        url: https://sites.google.com/journeymanproductions.org/home/glacial-mutilation-metal-festival
       - name: New Death Rising
         month: April
         url: https://dice.fm/event/kxpbe8-new-death-rising-2027-17th-apr-the-garrison-toronto-tickets
