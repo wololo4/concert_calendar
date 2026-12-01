@@ -177,3 +177,16 @@ sources:
         time:: "19:00"
         venue: The Garrison
         url: https://dice.fm/event/kxpbe8-new-death-rising-2027-17th-apr-the-garrison-toronto-tickets
+
+      - parser: festival_reminder
+        festivals:
+        - name: New Death Rising
+          month: April
+          url: https://dice.fm/event/kxpbe8-new-death-rising-2027-17th-apr-the-garrison-toronto-tickets
+        - name: Chaos and Carnage
+          month: May
+          url: https://www.chaosandcarnage.com/
+        - name: Prepare The Ground
+          month: June
+          url: https://www.preparetheground.com/
+        
