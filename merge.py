@@ -10,6 +10,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
 import tm_search
+from festivals import check_festival_reminders
 from utils.fetch import (
     BROWSER_HEADERS,
     fetch_eventbrite_html,
@@ -70,6 +71,10 @@ def fetch_and_parse_feed(feed, session):
   try:
     if parser_key == "manual":
       return list(build_event_manual(params["events"]).walk("VEVENT")), None
+
+    if parser_key == "festival_reminder":
+      check_festival_reminders(params["festivals"])
+      return [], None
 
     if parser_key == "ticketmaster":
       events, errors = tm_search.fetch_events(session, url, params)
