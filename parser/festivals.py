@@ -5,20 +5,17 @@ import unicodedata
 
 API = "https://api.github.com"
 TITLE = "Festival checks"
-END = "<!-- items-end -->"
 LEAD_MONTHS = 4  # every festival is checked this many months before its month
 
 HEADER = (
-    "Festival lineups to look at. Tick the box when you have checked it.\n\n"
+    "All festivals. A tick box appears 4 months before each one: look at the "
+    "lineup, add the bands you like, then tick it.\n\n"
 )
 
-
-def _reminder_start(edition):
-  # first day of the month, LEAD_MONTHS before the festival's month
-  y, m = divmod(edition.year * 12 + (edition.month - 1) - LEAD_MONTHS, 12)
-  return date(y, m + 1, 1)
-
-
+MONTH_NAMES = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+]
 MONTHS = {
     name: number
     for number, names in enumerate(
@@ -60,15 +57,23 @@ def _next_edition(festival, today):
   return date(year, month, 1)
 
 
+def _reminder_start(edition):
+  # first day of the month, LEAD_MONTHS before the festival's month
+  y, m = divmod(edition.year * 12 + (edition.month - 1) - LEAD_MONTHS, 12)
+  return date(y, m + 1, 1)
+
+
 def _key(festival, year):
   return f"**{festival['name']} {year}**"
 
 
-def _item(festival, year):
-  line = f"- [ ] {_key(festival, year)}"
-  if festival.get("url"):
-    line += f" - lineup: {festival['url']}"
-  return line
+def _line(festival, edition, due, ticked):
+  key = _key(festival, edition.year)
+  link = f" - lineup: {festival['url']}" if festival.get("url") else ""
+  if due:  # only festivals inside the 4 months get a tick box
+    return f"- [{'x' if ticked else ' '}] {key}{link}"
+  start = _reminder_start(edition)
+  return f"- {key} - check from {MONTH_NAMES[start.month - 1]} {start.year}{link}"
 
 
 def _find_issue(repo, headers):
@@ -90,70 +95,75 @@ def _find_issue(repo, headers):
   return None
 
 
+def _warn(festival, year):
+  # shows as a yellow warning on the workflow run's summary page
+  print(
+      f"::warning title=Festival check needed::{festival['name']} {year}: "
+      "lineup not checked yet (tick it in the 'Festival checks' issue)"
+  )
+
+
 def check_festival_reminders(festivals, today=None):
-  """Keep one 'Festival checks' issue with a tick box per festival and year.
+  """Keep one 'Festival checks' issue listing every festival.
 
   festivals: dicts with name, month (just the name, e.g. June; the year is
-  worked out) and optionally url (where to look at the lineup). Prints a line
-  only for festivals that still need a look: due, not ticked.
+  worked out) and optionally url (where to look at the lineup).
+  Festivals inside the 4-month window get a tick box and a warning in the log
+  until ticked; the others are listed without a box.
   """
   today = today or date.today()
-
-  due = []
+  rows = []
   for f in festivals:
     edition = _next_edition(f, today)
-    if today >= _reminder_start(edition):
-      due.append((f, edition.year))
-  if not due:
+    rows.append((edition, f, today >= _reminder_start(edition)))
+  rows.sort(key=lambda r: r[0])
+  if not rows:
     return
 
   repo = os.environ.get("GITHUB_REPOSITORY")
   token = os.environ.get("GITHUB_TOKEN")
+  issue = None
+  if repo and token:
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+    }
+    issue = _find_issue(repo, headers)
+  old = ((issue or {}).get("body") or "").replace("\r\n", "\n")
+
+  lines, newly_due = [], False
+  for edition, f, due in rows:
+    key = _key(f, edition.year)
+    ticked = due and f"- [x] {key}".lower() in old.lower()
+    if due and not ticked:
+      _warn(f, edition.year)
+      newly_due = newly_due or f"] {key}" not in old  # no box before
+    lines.append(_line(f, edition, due, ticked))
+
   if not (repo and token):
-    for f, y in due:
-      print(f"Festival check needed: {f['name']} {y}")
     print("⚠️ GITHUB_TOKEN/GITHUB_REPOSITORY not set: the issue was not updated")
     return
-  headers = {
-      "Authorization": f"Bearer {token}",
-      "Accept": "application/vnd.github+json",
-  }
+  body = HEADER + "\n".join(lines) + "\n"
 
-  issue = _find_issue(repo, headers)
-  body = (issue or {}).get("body") or ""
-  lower = body.lower()
-
-  new = []
-  for f, y in due:
-    key = _key(f, y)
-    if f"- [x] {key}".lower() in lower:
-      continue  # ticked: done
-    print(f"Festival check needed: {f['name']} {y}")
-    if key not in body:
-      new.append((f, y))
-  if not new:
-    return
-
-  lines = "\n".join(_item(f, y) for f, y in new)
   if issue is None:
     resp = requests.post(
         f"{API}/repos/{repo}/issues",
         headers=headers,
-        json={"title": TITLE, "body": HEADER + lines + "\n" + END + "\n"},
+        json={"title": TITLE, "body": body},
         timeout=15,
     )
     resp.raise_for_status()
     return
+  if body.strip() == old.strip():
+    return
 
-  if END in body:
-    body = body.replace(END, lines + "\n" + END, 1)
-  else:
-    body = body.rstrip() + "\n" + lines + "\n"
-  # reopen it if it was closed, so the new festival is not missed
+  patch = {"body": body}
+  if newly_due:
+    patch["state"] = "open"  # a festival just became due: do not let it hide
   resp = requests.patch(
       f"{API}/repos/{repo}/issues/{issue['number']}",
       headers=headers,
-      json={"body": body, "state": "open"},
+      json=patch,
       timeout=15,
   )
   resp.raise_for_status()
