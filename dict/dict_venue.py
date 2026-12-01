@@ -42,13 +42,18 @@ VENUE_ALIASE = {
 
 VENUE_CITY = {
     "The Arrowhead": "Calgary",
+    "Blox": "Calgary",
     "Dickens Pub": "Calgary",
     "Grey Eagle Event Centre": "Calgary",
     "The Palace Theatre": "Calgary",
 
     "Midway Music Hall": "Edmonton", 
     "Pawn Shop Live": "Edmonton",
+    "Rendezvous": "Edmonton", 
     "The Starlite Room": "Edmonton", 
+
+    "Gus' Pub": "Halifax",
+    "The Marquee Ballroom": "Halifax",
     
     "Centre Bell": "Montreal",
     "Club Soda": "Montreal",
@@ -66,6 +71,7 @@ VENUE_CITY = {
 
     "The 27 Club": "Ottawa",
     "The Bronson": "Ottawa",
+    "Dominion Tavern": "Ottawa",
     "History Ottawa": "Ottawa",
     "Overflow Brewery": "Ottawa",
     "Rainbow Bistro": "Ottawa",
@@ -77,6 +83,8 @@ VENUE_CITY = {
     "La Source de la Martinière": "Quebec",
     "Studio Sonum": "Quebec",
     "Théâtre Capitole": "Quebec",
+
+    "The Exchange": "Regina",
 
     "The Cave": "Toronto",
     "Coca-Cola Coliseum": "Toronto",
@@ -93,6 +101,7 @@ VENUE_CITY = {
     "The Phoenix Concert Theatre": "Toronto",
     "The Theatre at Great Canadian": "Toronto",
 
+    "Astoria Pub": "Vancouver",
     "Commodore Ballroom": "Vancouver",
     "Hollywood Theatre": "Vancouver",
     "The Pearl": "Vancouver",
