@@ -189,15 +189,12 @@ sources:
       - name: Chaos and Carnage
         month: May
         url: https://www.chaosandcarnage.com/
+      - name: Modified Ghost
+        month: May
+        url: https://modifiedghost.com/
       - name: Prepare The Ground
         month: June
         url: https://www.preparetheground.com/
-      - name: Armstrong Festival
-        month: July
-        url: https://armstrongmetalfest.ca/
-      - name: Loud as Hell Open Air
-        month: July
-        url: https://loudashell.ca/
       - name: Envol et Macadam
         month: September
         url: https://envoletmacadam.com/
