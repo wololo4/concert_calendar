@@ -183,10 +183,25 @@ sources:
       - name: New Death Rising
         month: April
         url: https://dice.fm/event/kxpbe8-new-death-rising-2027-17th-apr-the-garrison-toronto-tickets
+      - name: Hyperspace Metal Festival
+        month: April 
+        url: https://sites.google.com/journeymanproductions.org/home/hyperspace-metal-festival?authuser=0
       - name: Chaos and Carnage
         month: May
         url: https://www.chaosandcarnage.com/
       - name: Prepare The Ground
         month: June
         url: https://www.preparetheground.com/
+      - name: Armstrong Festival
+        month: July
+        url: https://armstrongmetalfest.ca/
+      - name: Loud as Hell Open Air
+        month: July
+        url: https://loudashell.ca/
+      - name: Envol et Macadam
+        month: September
+        url: https://envoletmacadam.com/
+      - name: Messe des Morts
+        month: October
+        url: https://www.facebook.com/share/1G3KErwmiC/
         
