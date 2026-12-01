@@ -10,7 +10,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
 import tm_search
-from festivals import check_festival_reminders
+from parser.festivals import check_festival_reminders
 from utils.fetch import (
     BROWSER_HEADERS,
     fetch_eventbrite_html,
