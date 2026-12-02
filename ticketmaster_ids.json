@@ -1,5 +1,11 @@
 {
  "artists": {
+  "advent horizon": {
+   "checked": "2026-12-02",
+   "ids": [
+    "K8vZ9174mxV"
+   ]
+  },
   "agalloch": {
    "checked": "2026-11-06",
    "ids": [
@@ -393,6 +399,12 @@
    "checked": "2026-11-06",
    "ids": [
     "K8vZ917GKLV"
+   ]
+  },
+  "psyclops": {
+   "checked": "2026-12-02",
+   "ids": [
+    "Z7r9jZaC0j"
    ]
   },
   "pure reason revolution": {
