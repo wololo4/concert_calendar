@@ -25,6 +25,7 @@ from parser.manual import build_event_manual
 from parser.morsefest import build_event_morsefest, parse_morsefest_html
 from parser.progstorm import build_progstorm_calendar, parse_progstorm_html
 from parser.ticketweb import build_event_ticketweb, parse_ticketweb_html
+from parser.tuxedobillet import fetch_tuxedobillet_data, parse_tuxedobillet_data, build_event_tuxedobillet
 from tickets import load_state, mark_events, sync_issue
 
 CITIES = {"Montreal"}  # cities listed in the ticket checklist issue
@@ -116,6 +117,16 @@ def fetch_and_parse_feed(feed, session):
       print("Found Progstorm events")
     elif parser_key == "ticketweb":
       cal = build_event_ticketweb(parse_ticketweb_html(raw, artists))
+    elif parser_key == "tuxedobillet":
+      shows_data = fetch_tuxedobillet_data(url)
+      parsed = parse_tuxedobillet_data(
+          shows_data,
+          params.get("artists", []),
+          params.get("venue", label),
+          url,
+      )
+      cal = build_event_tuxedobillet(parsed)
+      return list(cal.walk("VEVENT")), None
     else:
       msg = f"No handler for parser_key '{parser_key}' ({label})"
       print(f"⚠️ {msg}")
