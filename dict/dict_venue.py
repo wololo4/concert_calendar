@@ -19,6 +19,10 @@ VENUE_ALIASE = {
         "HISTORY",
         "History Toronto"
     ],
+    "Palais Montcalm": [
+        "Palais Montcalm",
+        "palaismontcalm-pmmm",
+    ],
     "Pawn Shop Live": [
         "Pawn Shop Live",
         "Pawn Shop Live (formally known as Union Hall)",
