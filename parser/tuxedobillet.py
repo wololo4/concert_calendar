@@ -17,11 +17,6 @@ TUXEDOBILLET_VENUES = {
 }
 
 FIREBASE_HOST = "firebaseio.com/.ws"
-
-SHOWS_PATH_RE = re.compile(
-    r"^application-end-user/([^/]+)/shows(?:/(.*))?$"
-)
-
 UTC_TZ = timezone.utc
 
 
@@ -56,13 +51,48 @@ def _build_artist_pattern(artists):
     )
 
 
-def _merge_path(target, path, data):
-    """Apply a Firebase update to the local shows dictionary."""
+def _get_shows_path(path):
+    """
+    Extract the channel ID and relative path from a Firebase path.
+
+    Expected:
+    application-end-user/{channel_id}/shows
+    application-end-user/{channel_id}/shows/{show_id}
+    """
+    if not isinstance(path, str):
+        return None
+
+    parts = [part for part in path.strip("/").split("/") if part]
+
+    try:
+        index = parts.index("application-end-user")
+    except ValueError:
+        return None
+
+    if len(parts) < index + 3:
+        return None
+
+    channel_id = parts[index + 1]
+
+    if parts[index + 2] != "shows":
+        return None
+
+    relative_path = "/".join(parts[index + 3:])
+
+    return channel_id, relative_path
+
+
+def _merge_path(target, path, data, patch=False):
+    """Apply a Firebase put or patch update to the local dictionary."""
     parts = [part for part in path.split("/") if part]
 
     if not parts:
         if isinstance(data, dict):
-            target.update(data)
+            if patch:
+                target.update(data)
+            else:
+                target.clear()
+                target.update(data)
         return
 
     node = target
@@ -79,8 +109,13 @@ def _merge_path(target, path, data):
 
     if data is None:
         node.pop(key, None)
-    elif isinstance(data, dict) and isinstance(node.get(key), dict):
-        node[key].update(data)
+    elif patch and isinstance(data, dict):
+        existing = node.setdefault(key, {})
+
+        if isinstance(existing, dict):
+            existing.update(data)
+        else:
+            node[key] = data
     else:
         node[key] = data
 
@@ -101,16 +136,8 @@ async def _fetch_tuxedobillet_data_async(url):
 
         websocket_seen = True
 
-        def handle_frame(frame):
+        def handle_frame(payload):
             nonlocal channel_id, matching_path_seen
-
-            if isinstance(frame, dict):
-                payload = frame.get(
-                    "payload",
-                    frame.get("data"),
-                )
-            else:
-                payload = frame
 
             if isinstance(payload, bytes):
                 try:
@@ -142,19 +169,12 @@ async def _fetch_tuxedobillet_data_async(url):
             if not isinstance(update, dict):
                 return
 
-            path = update.get("p", "")
-            data = update.get("d")
+            path_info = _get_shows_path(update.get("p"))
 
-            if not isinstance(path, str):
+            if path_info is None:
                 return
 
-            path = path.strip("/")
-            match = SHOWS_PATH_RE.match(path)
-
-            if not match:
-                return
-
-            current_channel, relative_path = match.groups()
+            current_channel, relative_path = path_info
 
             if channel_id is None:
                 channel_id = current_channel
@@ -163,13 +183,13 @@ async def _fetch_tuxedobillet_data_async(url):
 
             matching_path_seen = True
 
-            if data is None:
-                return
+            action = body.get("a", "d")
 
             _merge_path(
                 shows_data,
-                relative_path or "",
-                data,
+                relative_path,
+                update.get("d"),
+                patch=(action == "m"),
             )
 
             if shows_data:
@@ -216,7 +236,7 @@ async def _fetch_tuxedobillet_data_async(url):
                     f"{reason} Channel: {channel_id or 'unknown'}"
                 ) from exc
 
-            # Allow remaining Firebase updates to arrive.
+            # Let any remaining Firebase updates arrive.
             await asyncio.sleep(3)
 
         finally:
@@ -247,7 +267,9 @@ def parse_tuxedobillet_data(
     venue,
     base_url,
 ):
+    # Uses the artists list loaded from concerts.yaml.
     pattern = _build_artist_pattern(artists)
+
     parsed_events = []
 
     for firebase_id, show in shows_data.items():
@@ -262,15 +284,22 @@ def parse_tuxedobillet_data(
         subtitles = show.get("subTitles", "")
 
         if isinstance(subtitles, dict):
-            subtitles = " ".join(
-                str(value.get("title", "") if isinstance(value, dict) else value)
+            subtitle_values = [
+                value.get("title", "")
+                if isinstance(value, dict)
+                else str(value)
                 for value in subtitles.values()
-            )
+            ]
+            subtitles = " ".join(subtitle_values)
+
         elif isinstance(subtitles, list):
-            subtitles = " ".join(
-                str(value.get("title", "") if isinstance(value, dict) else value)
+            subtitle_values = [
+                value.get("title", "")
+                if isinstance(value, dict)
+                else str(value)
                 for value in subtitles
-            )
+            ]
+            subtitles = " ".join(subtitle_values)
 
         searchable_text = _normalize(
             f"{title} {subtitles}"
