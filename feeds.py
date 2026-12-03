@@ -139,6 +139,27 @@ def handle_ticketweb(feeds, src, artists):
             "ticketweb",
         ))
 
+@register_feed("tuxedobillet")
+def handle_tuxedobillet(feeds, src, artists):
+    base = src["base_url"]
+    venue_name = src.get("venue", "")
+    city = src.get("city", "")
+
+    for slug in src.get("venues", []):
+        url = base.format(slug) if "{}" in base else urljoin(base, slug)
+
+        feeds.append((
+            "tuxedobillet",
+            slug,
+            url,
+            {
+                "artists": artists,
+                "venue": venue_name or slug,
+                "city": city,
+            },
+            "tuxedobillet",
+        ))
+
 
 @register_feed("manual")
 def handle_manual(feeds, src, artists):
