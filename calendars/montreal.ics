@@ -120,6 +120,18 @@ DESCRIPTION:TICKET BOUGHT\n\nTickets: https://www.ticketmaster.ca/haken-in
 LOCATION:Théâtre Beanfield\, 2490 Rue Notre-Dame Ouest
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:🎵 | Welcome Back My Friends - An Evening with Emerson\, Lake & 
+ Palmer
+DTSTART:20270402T000000Z
+DTEND:20270402T030000Z
+DTSTAMP:20270402T000000Z
+UID:tm-17G8v0G61D00hE9
+DESCRIPTION:Tickets: https://www.ticketmaster.ca/welcome-back-my-friends-a
+ n-evening-montreal-quebec-04-01-2027/event/310064AEE491B9D7\nArtists: Emer
+ son Lake and Palmer
+LOCATION:L'Olympia\, 1004 Sainte-Catherine Street East
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:🎵 | ELDER
 DTSTART:20270411T000000Z
 DTEND:20270411T030000Z
