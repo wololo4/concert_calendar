@@ -51,4 +51,14 @@ DESCRIPTION:Tickets: https://lepointdevente.com/tickets/d7p270324001\nArti
  sts: Haken
 LOCATION:Salle Montaigne - Cégep Limoilou\, 7600 3e avenue est
 END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🎵 | Steve Hackett
+DTSTART:20270506T233000Z
+DTEND:20270507T023000Z
+DTSTAMP:20270506T233000Z
+UID:tm-Z7r9jZ1AA7ord
+DESCRIPTION:Tickets: https://www.ticketmaster.ca/event/Z7r9jZ1AA7ord\nArti
+ sts: Steve Hackett
+LOCATION:Palais Montcalm\, 995 Rue D'Youville
+END:VEVENT
 END:VCALENDAR
