@@ -25,16 +25,12 @@ SHOWS_PATH_RE = re.compile(
 UTC_TZ = timezone.utc
 
 
-def _strip_accents(value):
-    value = unicodedata.normalize("NFKD", str(value))
+def _normalize(value):
+    value = unicodedata.normalize("NFKD", str(value).lower())
     return "".join(
         char for char in value
         if not unicodedata.combining(char)
-    )
-
-
-def _normalize(value):
-    return _strip_accents(str(value).lower()).strip()
+    ).strip()
 
 
 def _build_artist_pattern(artists):
@@ -51,7 +47,9 @@ def _build_artist_pattern(artists):
     if not names:
         return None
 
-    alternatives = "|".join(re.escape(name) for name in names)
+    alternatives = "|".join(
+        re.escape(name) for name in names
+    )
 
     return re.compile(
         rf"(?<!\w)(?:{alternatives})(?!\w)"
@@ -59,12 +57,7 @@ def _build_artist_pattern(artists):
 
 
 def _merge_path(target, path, data):
-    """
-    Merge a Firebase update into the local shows dictionary.
-
-    Firebase can send the complete shows node or updates to
-    individual paths underneath it.
-    """
+    """Apply a Firebase update to the local shows dictionary."""
     parts = [part for part in path.split("/") if part]
 
     if not parts:
@@ -107,16 +100,26 @@ async def _fetch_tuxedobillet_data_async(url):
             return
 
         websocket_seen = True
-        print(f"Tuxedo WebSocket opened: {ws.url}")
 
-        def handle_frame(payload):
+        def handle_frame(frame):
             nonlocal channel_id, matching_path_seen
+
+            if isinstance(frame, dict):
+                payload = frame.get(
+                    "payload",
+                    frame.get("data"),
+                )
+            else:
+                payload = frame
 
             if isinstance(payload, bytes):
                 try:
                     payload = payload.decode("utf-8")
                 except UnicodeDecodeError:
                     return
+
+            if not isinstance(payload, str):
+                return
 
             try:
                 message = json.loads(payload)
@@ -146,7 +149,6 @@ async def _fetch_tuxedobillet_data_async(url):
                 return
 
             path = path.strip("/")
-
             match = SHOWS_PATH_RE.match(path)
 
             if not match:
@@ -161,11 +163,6 @@ async def _fetch_tuxedobillet_data_async(url):
 
             matching_path_seen = True
 
-            print(
-                f"Tuxedo Firebase data: "
-                f"path={path!r}, action={body.get('a')!r}"
-            )
-
             if data is None:
                 return
 
@@ -178,14 +175,7 @@ async def _fetch_tuxedobillet_data_async(url):
             if shows_data:
                 found.set()
 
-        def debug_frame(payload):
-            if isinstance(payload, bytes):
-                payload = payload.decode("utf-8", errors="replace")
-        
-            print(f"TUXEDO RAW FRAME: {str(payload)[:3000]}")
-            handle_frame(payload)
-        
-        ws.on("framereceived", debug_frame)
+        ws.on("framereceived", handle_frame)
 
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(
@@ -193,18 +183,14 @@ async def _fetch_tuxedobillet_data_async(url):
         )
 
         page = await browser.new_page()
-
         page.on("websocket", handle_websocket)
 
         try:
-            print(f"Tuxedo Billet: opening {url}")
-
             await page.goto(
                 url,
                 wait_until="domcontentloaded",
                 timeout=45000,
             )
-            print(f"Tuxedo page URL: {page.url}")
 
             try:
                 await asyncio.wait_for(
@@ -217,12 +203,12 @@ async def _fetch_tuxedobillet_data_async(url):
                 elif not matching_path_seen:
                     reason = (
                         "Firebase WebSocket opened, but no matching "
-                        "application-end-user/.../shows path was received."
+                        "shows data path was received."
                     )
                 else:
                     reason = (
-                        "Firebase shows path was detected, but no "
-                        "show data was received."
+                        "Firebase shows path was detected, "
+                        "but no show data was received."
                     )
 
                 raise RuntimeError(
@@ -230,7 +216,7 @@ async def _fetch_tuxedobillet_data_async(url):
                     f"{reason} Channel: {channel_id or 'unknown'}"
                 ) from exc
 
-            # Allow additional Firebase updates to arrive.
+            # Allow remaining Firebase updates to arrive.
             await asyncio.sleep(3)
 
         finally:
@@ -262,7 +248,6 @@ def parse_tuxedobillet_data(
     base_url,
 ):
     pattern = _build_artist_pattern(artists)
-
     parsed_events = []
 
     for firebase_id, show in shows_data.items():
@@ -278,12 +263,12 @@ def parse_tuxedobillet_data(
 
         if isinstance(subtitles, dict):
             subtitles = " ".join(
-                str(value)
+                str(value.get("title", "") if isinstance(value, dict) else value)
                 for value in subtitles.values()
             )
         elif isinstance(subtitles, list):
             subtitles = " ".join(
-                str(value)
+                str(value.get("title", "") if isinstance(value, dict) else value)
                 for value in subtitles
             )
 
@@ -318,10 +303,6 @@ def parse_tuxedobillet_data(
                     tz=UTC_TZ,
                 )
             except (TypeError, ValueError, OverflowError):
-                print(
-                    f"Tuxedo Billet: invalid timestamp "
-                    f"for {title}: {timestamp!r}"
-                )
                 continue
 
             parsed_events.append({
