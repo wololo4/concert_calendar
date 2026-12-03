@@ -50,6 +50,7 @@ VENUE_CITY = {
     "Midway Music Hall": "Edmonton", 
     "Pawn Shop Live": "Edmonton",
     "Rendezvous": "Edmonton", 
+    "Rogers Place": "Edmonton",
     "The Starlite Room": "Edmonton", 
 
     "Gus' Pub": "Halifax",
@@ -95,6 +96,7 @@ VENUE_CITY = {
     "Hard Luck Bar": "Toronto",
     "HISTORY": "Toronto",
     "Lee's Palace": "Toronto",
+    "Massey Hall": "Toronto",
     "The Opera House": "Toronto",
     "RBC Amphitheatre": "Toronto",
     "REBEL": "Toronto",
@@ -108,6 +110,7 @@ VENUE_CITY = {
     "The Pearl": "Vancouver",
     "PNE Forum": "Vancouver",
     "Rickshaw Theatre": "Vancouver",
+    "Rogers Arena": "Vancouver",
 
     "Burton Cummings Theatre": "Winnipeg",
     "Pyramid Cabaret": "Winnipeg",
