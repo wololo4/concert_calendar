@@ -175,6 +175,7 @@ sources:
   - parser: tuxedobillet
     base_url: https://{}.tuxedobillet.com/
     venues:
+      - jlcmusikproductions
       - palaismontcalm-pmmm
 
   - parser: manual
