@@ -1,387 +1,299 @@
-
-import asyncio
 import json
+import os
 import re
+import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
 
-from playwright.async_api import async_playwright
 from icalendar import Calendar
 
+from utils.fetch import _new_page
 from utils.ics import ICSEventBuilder
 
+# Optional per-site override of the venue text, only if the site's own data is
+# wrong. Normally empty: the venue is read from the site (see _venue_from_meta).
+TUXEDOBILLET_VENUES = {}
 
-TUXEDOBILLET_VENUES = {
-    "palaismontcalm-pmmm": "Palais Montcalm",
-}
-
-FIREBASE_HOST = "firebaseio.com/.ws"
+FIREBASE_WS = "firebaseio.com/.ws"
 UTC_TZ = timezone.utc
+TIMEOUT = 30  # seconds to wait for the shows to arrive
+SETTLE = 1.0  # stop once no new frame came in for this long
 
 
 def _normalize(value):
-    value = unicodedata.normalize("NFKD", str(value).lower())
-    return "".join(
-        char for char in value
-        if not unicodedata.combining(char)
-    ).strip()
+    value = unicodedata.normalize("NFKD", str(value).lower().replace("’", "'"))
+    return "".join(c for c in value if not unicodedata.combining(c)).strip()
 
 
 def _build_artist_pattern(artists):
     names = sorted(
-        {
-            _normalize(artist)
-            for artist in artists
-            if artist and len(_normalize(artist)) > 2
-        },
+        {_normalize(a) for a in artists if a and len(_normalize(a)) > 2},
         key=len,
         reverse=True,
     )
-
     if not names:
         return None
-
-    alternatives = "|".join(
-        re.escape(name) for name in names
-    )
-
     return re.compile(
-        rf"(?<!\w)(?:{alternatives})(?!\w)"
+        r"(?<!\w)(?:" + "|".join(re.escape(n) for n in names) + r")(?!\w)"
     )
 
 
-def _get_shows_path(path):
-    """
-    Extract the channel ID and relative path from a Firebase path.
+class _Frames:
+    """Firebase sends big messages in pieces.
 
-    Expected:
-    application-end-user/{channel_id}/shows
-    application-end-user/{channel_id}/shows/{show_id}
+    A frame holding only a number N announces that the next N frames, put
+    end to end, are one JSON message. Every other frame is a whole message.
     """
+
+    def __init__(self):
+        self.expected = 0
+        self.parts = []
+
+    def feed(self, payload):
+        """The complete message text once it is available, else None."""
+        if isinstance(payload, bytes):
+            payload = payload.decode("utf-8", "replace")
+        if self.expected:
+            self.parts.append(payload)
+            if len(self.parts) < self.expected:
+                return None
+            text = "".join(self.parts)
+            self.parts, self.expected = [], 0
+            return text
+        if len(payload) <= 6 and payload.isdigit():
+            self.expected = int(payload)  # 0 is a keepalive: nothing follows
+            return None
+        return payload
+
+
+def _shows_path(path):
+    """Part of a Firebase path after application-end-user/<channel>/shows."""
     if not isinstance(path, str):
         return None
-
-    parts = [part for part in path.strip("/").split("/") if part]
-
+    parts = [p for p in path.strip("/").split("/") if p]
     try:
-        index = parts.index("application-end-user")
+        i = parts.index("application-end-user")
     except ValueError:
         return None
-
-    if len(parts) < index + 3:
+    if len(parts) < i + 3 or parts[i + 2] != "shows":
         return None
-
-    channel_id = parts[index + 1]
-
-    if parts[index + 2] != "shows":
-        return None
-
-    relative_path = "/".join(parts[index + 3:])
-
-    return channel_id, relative_path
+    return "/".join(parts[i + 3:])
 
 
 def _merge_path(target, path, data, patch=False):
-    """Apply a Firebase put or patch update to the local dictionary."""
-    parts = [part for part in path.split("/") if part]
-
+    """Apply a Firebase put (patch=False) or merge (patch=True) update."""
+    parts = [p for p in path.split("/") if p]
     if not parts:
         if isinstance(data, dict):
-            if patch:
-                target.update(data)
-            else:
+            if not patch:
                 target.clear()
-                target.update(data)
+            target.update(data)
         return
 
     node = target
-
     for part in parts[:-1]:
-        child = node.setdefault(part, {})
-
-        if not isinstance(child, dict):
+        node = node.setdefault(part, {})
+        if not isinstance(node, dict):
             return
 
-        node = child
-
     key = parts[-1]
-
     if data is None:
         node.pop(key, None)
-    elif patch and isinstance(data, dict):
-        existing = node.setdefault(key, {})
-
-        if isinstance(existing, dict):
-            existing.update(data)
-        else:
-            node[key] = data
+    elif patch and isinstance(data, dict) and isinstance(node.get(key), dict):
+        node[key].update(data)
     else:
         node[key] = data
 
 
-async def _fetch_tuxedobillet_data_async(url):
-    shows_data = {}
-    found = asyncio.Event()
+def _apply(message, shows, meta):
+    """Apply one Firebase data message: shows, or the organizer's own details."""
+    if not isinstance(message, dict) or message.get("t") != "d":
+        return
+    body = message.get("d")
+    update = body.get("b") if isinstance(body, dict) else None
+    if not isinstance(update, dict):
+        return
 
-    channel_id = None
-    websocket_seen = False
-    matching_path_seen = False
+    path, data = update.get("p"), update.get("d")
+    relative = _shows_path(path)
+    if relative is not None:
+        _merge_path(shows, relative, data, patch=body.get("a") == "m")
+    elif isinstance(path, str) and isinstance(data, dict):
+        if path.startswith("application/cms/") and "cie" in data:
+            meta["cie"] = data["cie"]  # box office name and address
+        elif path.startswith("application-end-user/") and path.endswith(
+            "/configurations"
+        ):
+            meta["company"] = data.get("companyName")
 
-    def handle_websocket(ws):
-        nonlocal websocket_seen
 
-        if FIREBASE_HOST not in ws.url:
-            return
+def _venue_from_meta(meta):
+    """'Name, street address' from what the site itself publishes."""
+    cie = meta.get("cie") if isinstance(meta.get("cie"), dict) else {}
+    name = str(meta.get("company") or cie.get("name") or "").strip()
+    address = cie.get("address") if isinstance(cie.get("address"), dict) else {}
+    street = " ".join(
+        str(address.get(k) or "").strip() for k in ("number", "street")
+    ).strip()
+    return ", ".join(p for p in (name, street) if p)
 
-        websocket_seen = True
 
-        def handle_frame(payload):
-            nonlocal channel_id, matching_path_seen
+class _Shows(dict):
+    """The shows, plus the venue text the site publishes."""
 
-            if isinstance(payload, bytes):
-                try:
-                    payload = payload.decode("utf-8")
-                except UnicodeDecodeError:
-                    return
+    venue = ""
 
-            if not isinstance(payload, str):
-                return
 
-            try:
-                message = json.loads(payload)
-            except (TypeError, json.JSONDecodeError):
-                return
-
-            if not isinstance(message, dict):
-                return
-
-            if message.get("t") != "d":
-                return
-
-            body = message.get("d")
-
-            if not isinstance(body, dict):
-                return
-
-            update = body.get("b")
-
-            if not isinstance(update, dict):
-                return
-
-            path_info = _get_shows_path(update.get("p"))
-
-            if path_info is None:
-                return
-
-            current_channel, relative_path = path_info
-
-            if channel_id is None:
-                channel_id = current_channel
-            elif current_channel != channel_id:
-                return
-
-            matching_path_seen = True
-
-            action = body.get("a", "d")
-
-            _merge_path(
-                shows_data,
-                relative_path,
-                update.get("d"),
-                patch=(action == "m"),
-            )
-
-            if shows_data:
-                found.set()
-
-        ws.on("framereceived", handle_frame)
-
-    async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(
-            headless=True
-        )
-
-        page = await browser.new_page()
-        page.on("websocket", handle_websocket)
-
-        try:
-            await page.goto(
-                url,
-                wait_until="domcontentloaded",
-                timeout=45000,
-            )
-
-            try:
-                await asyncio.wait_for(
-                    found.wait(),
-                    timeout=60,
-                )
-            except asyncio.TimeoutError as exc:
-                if not websocket_seen:
-                    reason = "No Firebase WebSocket was opened."
-                elif not matching_path_seen:
-                    reason = (
-                        "Firebase WebSocket opened, but no matching "
-                        "shows data path was received."
-                    )
-                else:
-                    reason = (
-                        "Firebase shows path was detected, "
-                        "but no show data was received."
-                    )
-
-                raise RuntimeError(
-                    f"Timed out waiting for Tuxedo Billet shows. "
-                    f"{reason} Channel: {channel_id or 'unknown'}"
-                ) from exc
-
-            # Let any remaining Firebase updates arrive.
-            await asyncio.sleep(3)
-
-        finally:
-            await browser.close()
-
-    if not shows_data:
-        raise RuntimeError(
-            "Firebase connection completed without returning shows."
-        )
-
-    print(
-        f"Tuxedo Billet: received {len(shows_data)} shows "
-        f"from channel {channel_id}"
-    )
-
-    return shows_data
+def _skip_heavy(route):
+    if route.request.resource_type in ("image", "media", "font"):
+        route.abort()
+    else:
+        route.continue_()
 
 
 def fetch_tuxedobillet_data(url):
-    return asyncio.run(
-        _fetch_tuxedobillet_data_async(url)
-    )
+    """The shows of a Tuxedo Billet site, read from its Firebase WebSocket."""
+    from playwright.sync_api import sync_playwright
+
+    shows, meta, paths = {}, {}, []
+    state = {"ws": False, "frames": 0, "last": time.monotonic()}
+    debug = bool(os.environ.get("TUXEDO_DEBUG"))
+
+    def on_websocket(ws):
+        if FIREBASE_WS not in ws.url:
+            return
+        state["ws"] = True
+        frames = _Frames()
+
+        def on_frame(payload):
+            state["frames"] += 1
+            state["last"] = time.monotonic()
+            text = frames.feed(payload)
+            if text is None:
+                return
+            try:
+                message = json.loads(text)
+            except ValueError:
+                return
+            if debug and isinstance(message, dict):
+                body = message.get("d")
+                update = body.get("b") if isinstance(body, dict) else None
+                if isinstance(update, dict) and isinstance(update.get("p"), str):
+                    paths.append(update["p"])
+            _apply(message, shows, meta)
+
+        ws.on("framereceived", on_frame)
+
+    with sync_playwright() as p:
+        browser, page = _new_page(p)
+        try:
+            page.route("**/*", _skip_heavy)
+            page.on("websocket", on_websocket)
+            page.goto(url, wait_until="domcontentloaded", timeout=45000)
+
+            deadline = time.monotonic() + TIMEOUT
+            while time.monotonic() < deadline:
+                page.wait_for_timeout(200)  # lets the frame handlers run
+                if shows and time.monotonic() - state["last"] >= SETTLE:
+                    break
+        finally:
+            browser.close()
+
+    if debug:  # TUXEDO_DEBUG=1: what a new organizer publishes, for new fields
+        print("Tuxedo paths:", sorted(set(paths)))
+        first = next(iter(shows.values()), {})
+        print("Tuxedo show keys:", sorted(first) if isinstance(first, dict) else first)
+
+    if not shows:
+        reason = (
+            f"Firebase opened, {state['frames']} frames, none with shows"
+            if state["ws"]
+            else "no Firebase WebSocket was opened"
+        )
+        raise RuntimeError(f"Tuxedo Billet: no shows received ({reason})")
+
+    result = _Shows(shows)
+    result.venue = _venue_from_meta(meta)
+    return result
 
 
-def parse_tuxedobillet_data(
-    shows_data,
-    artists,
-    venue,
-    base_url,
-):
-    # Uses the artists list loaded from concerts.yaml.
+def _subtitles(show):
+    subtitles = show.get("subTitles") or []
+    if isinstance(subtitles, dict):
+        subtitles = list(subtitles.values())
+    if isinstance(subtitles, list):
+        return " ".join(
+            str(s.get("title", "")) if isinstance(s, dict) else str(s)
+            for s in subtitles
+        )
+    return str(subtitles)
+
+
+def parse_tuxedobillet_data(shows_data, artists, venue=None, base_url=""):
+    """venue: only to override what the site publishes (normally None)."""
+    venue = venue or getattr(shows_data, "venue", "") or "Unknown Venue"
     pattern = _build_artist_pattern(artists)
+    if pattern is None:
+        return []
 
-    parsed_events = []
-
+    events = []
     for firebase_id, show in shows_data.items():
         if not isinstance(show, dict):
             continue
-
         title = str(show.get("title") or "").strip()
-
         if not title:
             continue
-
-        subtitles = show.get("subTitles", "")
-
-        if isinstance(subtitles, dict):
-            subtitle_values = [
-                value.get("title", "")
-                if isinstance(value, dict)
-                else str(value)
-                for value in subtitles.values()
-            ]
-            subtitles = " ".join(subtitle_values)
-
-        elif isinstance(subtitles, list):
-            subtitle_values = [
-                value.get("title", "")
-                if isinstance(value, dict)
-                else str(value)
-                for value in subtitles
-            ]
-            subtitles = " ".join(subtitle_values)
-
-        searchable_text = _normalize(
-            f"{title} {subtitles}"
-        )
-
-        if pattern and not pattern.search(searchable_text):
+        if not pattern.search(_normalize(f"{title} {_subtitles(show)}")):
             continue
 
-        performances = show.get("events", {})
-
+        performances = show.get("events")
         if not isinstance(performances, dict):
             continue
 
-        show_id = str(
-            show.get("id") or firebase_id
-        )
-
-        show_url = show.get("url")
-
-        ticket_url = (
-            urljoin(base_url, str(show_url))
-            if show_url
-            else base_url
-        )
+        show_id = str(show.get("id") or firebase_id)
+        url = urljoin(base_url, str(show["url"])) if show.get("url") else base_url
 
         for event_id, timestamp in performances.items():
-            try:
-                start = datetime.fromtimestamp(
-                    int(timestamp) / 1000,
-                    tz=UTC_TZ,
-                )
-            except (TypeError, ValueError, OverflowError):
+            try:  # milliseconds since the epoch, so already UTC
+                start = datetime.fromtimestamp(int(timestamp) / 1000, tz=UTC_TZ)
+            except (TypeError, ValueError, OverflowError, OSError):
                 continue
-
-            parsed_events.append({
+            events.append({
                 "title": title,
                 "start": start,
                 "show_id": show_id,
                 "event_id": str(event_id),
-                "producer": str(
-                    show.get("producerName") or ""
-                ),
-                "url": ticket_url,
+                "producer": str(show.get("producerName") or ""),
+                "url": url,
                 "venue": venue,
             })
 
     print(
-        f"Tuxedo Billet: matched "
-        f"{len(parsed_events)} performances"
+        f"Tuxedo Billet {venue}: {len(shows_data)} shows, "
+        f"{len(events)} performances matched"
     )
-
-    return parsed_events
+    return events
 
 
 def build_event_tuxedobillet(events):
     cal = Calendar()
-
     for event in events:
         start = event["start"].astimezone(UTC_TZ)
-        end = start + timedelta(hours=3)
 
-        description = f"Tickets: {event['url']}"
-
+        description = f"Tickets: {event['url']}\nArtists: {event['title']}"
         if event.get("producer"):
-            description += (
-                f"\nProducer: {event['producer']}"
-            )
+            description += f"\nProducer: {event['producer']}"
 
         vevent = (
             ICSEventBuilder()
-            .uid(
-                f"tuxedobillet-{event['show_id']}-"
-                f"{event['event_id']}"
-            )
+            .uid(f"tuxedobillet-{event['show_id']}-{event['event_id']}")
             .start(start)
-            .end(end)
+            .end(start + timedelta(hours=3))
             .summary(f"🎵 | {event['title']}")
             .location(event["venue"])
             .description(description)
             .build()
         )
-
         cal.add_component(vevent)
-
     return cal
