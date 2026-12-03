@@ -11,6 +11,9 @@ from playwright.async_api import async_playwright
 from icalendar import Calendar
 from utils.ics import ICSEventBuilder
 
+TUXEDOBILLET_VENUES = {
+    "palaismontcalm-pmmm": "Palais Montcalm",
+}
 
 UTC_TZ = timezone.utc
 
