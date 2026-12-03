@@ -79,6 +79,7 @@ VENUE_CITY = {
 
     "L'Anti Bar": "Quebec",
     "L'Impérial": "Quebec",
+    "Palais Montcalm": "Quebec",
     "Salle Montaigne" : "Quebec", 
     "La Source de la Martinière": "Quebec",
     "Studio Sonum": "Quebec",
