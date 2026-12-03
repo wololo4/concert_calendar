@@ -173,7 +173,7 @@ sources:
       - sidestage-winnipeg-mb/751634
 
   - parser: tuxedobillet
-    base_url: https://
+    base_url: https://{venue}.tuxedobillet.com/
     venues:
       - palaismontcalm-pmmm
 
