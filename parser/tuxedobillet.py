@@ -1,3 +1,4 @@
+import html
 import json
 import os
 import re
@@ -21,6 +22,12 @@ MIN_NAME_LEN = 2  # so that a band like IQ can match
 # tribute shows ("Hommage à Rush à Québec"): judged on the title only, because
 # subtitles of real shows can mention the word (The Musical Box, for example)
 TRIBUTE = re.compile(r"\b(?:hommage|tribut|tribute)\b")
+# "L'événement aura lieu à la Salle Jean-Michel Bergot." -> the hall
+AURA_LIEU = re.compile(
+    r"aura lieu\s+(?:à|au|aux|dans)\s+(?:la\s+|le\s+|les\s+|l['’]\s*)?(.+?)\s*(?:[.!]|$)",
+    re.I,
+)
+SALLE = re.compile(r"\b(Salle\s+[^.!]+?)\s*(?:[.!]|$)")
 TIMEOUT = 30  # seconds to wait for the shows to arrive
 SETTLE = 1.0  # stop once no new frame came in for this long
 
@@ -132,21 +139,26 @@ def _apply(message, shows, meta):
             meta["company"] = data.get("companyName")
 
 
+def _street(cie):
+    address = cie.get("address") if isinstance(cie.get("address"), dict) else {}
+    return " ".join(
+        str(address.get(k) or "").strip() for k in ("number", "street")
+    ).strip()
+
+
 def _venue_from_meta(meta):
     """'Name, street address' from what the site itself publishes."""
     cie = meta.get("cie") if isinstance(meta.get("cie"), dict) else {}
     name = str(meta.get("company") or cie.get("name") or "").strip()
-    address = cie.get("address") if isinstance(cie.get("address"), dict) else {}
-    street = " ".join(
-        str(address.get(k) or "").strip() for k in ("number", "street")
-    ).strip()
-    return ", ".join(p for p in (name, street) if p)
+    return ", ".join(p for p in (name, _street(cie)) if p)
 
 
 class _Shows(dict):
-    """The shows, plus the venue text the site publishes."""
+    """The shows, plus what the site publishes about the organizer."""
 
-    venue = ""
+    venue = ""  # "Name, street address"
+    company = ""
+    address = ""
 
 
 def _skip_heavy(route):
@@ -219,24 +231,58 @@ def fetch_tuxedobillet_data(url):
 
     result = _Shows(shows)
     result.venue = _venue_from_meta(meta)
+    cie = meta.get("cie") if isinstance(meta.get("cie"), dict) else {}
+    result.company = str(meta.get("company") or cie.get("name") or "").strip()
+    result.address = _street(cie)
     return result
 
 
-def _subtitles(show):
+def _subtitle_list(show):
     subtitles = show.get("subTitles") or []
     if isinstance(subtitles, dict):
-        subtitles = list(subtitles.values())
-    if isinstance(subtitles, list):
-        return " ".join(
-            str(s.get("title", "")) if isinstance(s, dict) else str(s)
-            for s in subtitles
-        )
-    return str(subtitles)
+        # keys are "0", "1", ... in display order
+        subtitles = [
+            v for _, v in sorted(
+                subtitles.items(),
+                key=lambda kv: (0, int(kv[0])) if str(kv[0]).isdigit() else (1, 0),
+            )
+        ]
+    if not isinstance(subtitles, list):
+        subtitles = [subtitles]
+    return [
+        str(s.get("title", "")) if isinstance(s, dict) else str(s)
+        for s in subtitles
+    ]
+
+
+def _subtitles(show):
+    return " ".join(_subtitle_list(show))
+
+
+def _plain(description):
+    text = re.sub(r"<[^>]+>", " ", str(description or ""))
+    return " ".join(html.unescape(text).split())
+
+
+def _show_venue(show, company, address):
+    """Where this show plays, as the show itself says it; '' if it doesn't."""
+    # 1. the presenter line names the hall: "Palais Montcalm - Maison de la
+    #    musique" (first subtitle), when it carries the organizer's name
+    first = next((t.strip() for t in _subtitle_list(show) if t.strip()), "")
+    if company and first and _normalize(company) in _normalize(first):
+        return ", ".join(p for p in (first, address) if p)
+
+    # 2. the end of the description names it: "aura lieu à la Salle ..."
+    text = _plain(show.get("description"))
+    found = list(AURA_LIEU.finditer(text)) or list(SALLE.finditer(text))
+    return found[-1].group(1).strip(" ,;:") if found else ""
 
 
 def parse_tuxedobillet_data(shows_data, artists, venue=None, base_url=""):
-    """venue: only to override what the site publishes (normally None)."""
-    venue = venue or getattr(shows_data, "venue", "") or "Unknown Venue"
+    """venue: only to force one venue for every show (normally None)."""
+    default = venue or getattr(shows_data, "venue", "") or "Unknown Venue"
+    company = getattr(shows_data, "company", "")
+    address = getattr(shows_data, "address", "")
     pattern = _build_artist_pattern(artists)
     if pattern is None:
         return []
@@ -272,11 +318,11 @@ def parse_tuxedobillet_data(shows_data, artists, venue=None, base_url=""):
                 "event_id": str(event_id),
                 "producer": str(show.get("producerName") or ""),
                 "url": url,
-                "venue": venue,
+                "venue": venue or _show_venue(show, company, address) or default,
             })
 
     print(
-        f"Tuxedo Billet {venue}: {len(shows_data)} shows, "
+        f"Tuxedo Billet {default}: {len(shows_data)} shows, "
         f"{len(events)} performances matched"
     )
     return events
