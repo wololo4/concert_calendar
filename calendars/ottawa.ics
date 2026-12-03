@@ -52,6 +52,17 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/angine-de-poitrine-ottawa
 LOCATION:History Ottawa\, 47 Rideau Street
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:🎵 | Steve Hackett: Best of Genesis & Solo Gems Tour
+DTSTART:20270502T223000Z
+DTEND:20270503T013000Z
+DTSTAMP:20270502T223000Z
+UID:tm-1AsZk4aGkddq6WV
+DESCRIPTION:Tickets: https://www.ticketmaster.ca/steve-hackett-best-of-gen
+ esis-solo-ottawa-ontario-05-02-2027/event/31006549C3747F74\nArtists: Steve
+  Hackett
+LOCATION:Hard Rock Hotel & Casino Ottawa\, 4837 Albion Road
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:🎵 | The Musical Box | ...and then there was... PHIL
 DTSTART:20270921T000000Z
 DTEND:20270921T030000Z

@@ -118,6 +118,17 @@ DESCRIPTION:Tickets: https://dice.fm/event/kxpbe8-new-death-rising-2027-17
 LOCATION:The Garrison
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:🎵 | Steve Hackett: Best of Genesis & Solo Gems Tour
+DTSTART:20270501T233000Z
+DTEND:20270502T023000Z
+DTSTAMP:20270501T233000Z
+UID:tm-1A8Zk46GkezHtv7
+DESCRIPTION:Tickets: https://www.ticketmaster.ca/steve-hackett-best-of-gen
+ esis-solo-toronto-ontario-05-01-2027/event/10006547B8F29044\nArtists: Stev
+ e Hackett
+LOCATION:Massey Hall\, 178 Victoria St.
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:🎵 | Agalloch - Prepare the Ground
 DTSTART:20270605T230000Z
 DTEND:20270606T020000Z
