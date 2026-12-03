@@ -17,6 +17,10 @@ TUXEDOBILLET_VENUES = {}
 
 FIREBASE_WS = "firebaseio.com/.ws"
 UTC_TZ = timezone.utc
+MIN_NAME_LEN = 2  # so that a band like IQ can match
+# tribute shows ("Hommage à Rush à Québec"): judged on the title only, because
+# subtitles of real shows can mention the word (The Musical Box, for example)
+TRIBUTE = re.compile(r"\b(?:hommage|tribut|tribute)\b")
 TIMEOUT = 30  # seconds to wait for the shows to arrive
 SETTLE = 1.0  # stop once no new frame came in for this long
 
@@ -28,7 +32,7 @@ def _normalize(value):
 
 def _build_artist_pattern(artists):
     names = sorted(
-        {_normalize(a) for a in artists if a and len(_normalize(a)) > 2},
+        {_normalize(a) for a in artists if a and len(_normalize(a)) >= MIN_NAME_LEN},
         key=len,
         reverse=True,
     )
@@ -243,6 +247,8 @@ def parse_tuxedobillet_data(shows_data, artists, venue=None, base_url=""):
             continue
         title = str(show.get("title") or "").strip()
         if not title:
+            continue
+        if TRIBUTE.search(_normalize(title)):
             continue
         if not pattern.search(_normalize(f"{title} {_subtitles(show)}")):
             continue
