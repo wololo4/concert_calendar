@@ -73,6 +73,7 @@ VENUE_CITY = {
     "The 27 Club": "Ottawa",
     "The Bronson": "Ottawa",
     "Dominion Tavern": "Ottawa",
+    "Hard Rock Hotel & Casino Ottawa": "Ottawa",
     "History Ottawa": "Ottawa",
     "Overflow Brewery": "Ottawa",
     "Rainbow Bistro": "Ottawa",
