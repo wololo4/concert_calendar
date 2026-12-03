@@ -25,7 +25,7 @@ from parser.manual import build_event_manual
 from parser.morsefest import build_event_morsefest, parse_morsefest_html
 from parser.progstorm import build_progstorm_calendar, parse_progstorm_html
 from parser.ticketweb import build_event_ticketweb, parse_ticketweb_html
-from parser.tuxedobillet import fetch_tuxedobillet_data, parse_tuxedobillet_data, build_event_tuxedobillet
+from parser.tuxedobillet import fetch_tuxedobillet_data, parse_tuxedobillet_data, build_event_tuxedobillet, TUXEDOBILLET_VENUES
 from tickets import load_state, mark_events, sync_issue
 
 CITIES = {"Montreal"}  # cities listed in the ticket checklist issue
@@ -119,10 +119,11 @@ def fetch_and_parse_feed(feed, session):
       cal = build_event_ticketweb(parse_ticketweb_html(raw, artists))
     elif parser_key == "tuxedobillet":
       shows_data = fetch_tuxedobillet_data(url)
+      venue = TUXEDOBILLET_VENUES.get(label, label)
       parsed = parse_tuxedobillet_data(
           shows_data,
           params.get("artists", []),
-          params.get("venue", label),
+          venue,
           url,
       )
       cal = build_event_tuxedobillet(parsed)
