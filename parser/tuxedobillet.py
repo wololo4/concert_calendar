@@ -178,7 +178,14 @@ async def _fetch_tuxedobillet_data_async(url):
             if shows_data:
                 found.set()
 
-        ws.on("framereceived", handle_frame)
+        def debug_frame(payload):
+            if isinstance(payload, bytes):
+                payload = payload.decode("utf-8", errors="replace")
+        
+            print(f"TUXEDO RAW FRAME: {str(payload)[:3000]}")
+            handle_frame(payload)
+        
+        ws.on("framereceived", debug_frame)
 
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(
@@ -197,6 +204,7 @@ async def _fetch_tuxedobillet_data_async(url):
                 wait_until="domcontentloaded",
                 timeout=45000,
             )
+            print(f"Tuxedo page URL: {page.url}")
 
             try:
                 await asyncio.wait_for(
