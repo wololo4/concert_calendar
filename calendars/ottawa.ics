@@ -68,8 +68,8 @@ DTSTART:20270921T000000Z
 DTEND:20270921T030000Z
 DTSTAMP:20270921T000000Z
 UID:ovation0E05FQ20270920
-DESCRIPTION:Tickets: https://m.ovation.ca/00000V/en/Event/?eventId=0E05FQ
- \nArtists: The Musical Box | ...and then there was... PHIL
+DESCRIPTION:Tickets: https://m.ovation.ca/00000V/en/Event/Tickets/?eventId
+ =0E05FQ\nArtists: The Musical Box | ...and then there was... PHIL
 LOCATION:Salle Odyssée\, 855 boul. de la Gappe\, Gatineau
 END:VEVENT
 END:VCALENDAR
