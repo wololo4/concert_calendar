@@ -61,34 +61,4 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/event/Z7r9jZ1AA7ord\nArti
  sts: Steve Hackett
 LOCATION:Palais Montcalm\, 995 Rue D'Youville
 END:VEVENT
-BEGIN:VEVENT
-SUMMARY:🎵 | Steve Hackett avec l'OSQ
-DTSTART:20270506T233000Z
-DTEND:20270507T023000Z
-DTSTAMP:20270506T233000Z
-UID:tuxedobillet--P3R7t8GNdY76EV5xOIA--P3R7tECRI-UsROPSSuv
-DESCRIPTION:Tickets: https://palaismontcalm-pmmm.tuxedobillet.com/\nArtist
- s: Steve Hackett avec l'OSQ
-LOCATION:palaismontcalm-pmmm
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:🎵 | Steve Hackett avec l'OSQ
-DTSTART:20270507T233000Z
-DTEND:20270508T023000Z
-DTSTAMP:20270507T233000Z
-UID:tuxedobillet--P3R7t8GNdY76EV5xOIA--P4-f0rn3qW6mALV1i3k
-DESCRIPTION:Tickets: https://palaismontcalm-pmmm.tuxedobillet.com/\nArtist
- s: Steve Hackett avec l'OSQ
-LOCATION:palaismontcalm-pmmm
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:🎵 | Steve Hackett avec l'OSQ
-DTSTART:20270508T233000Z
-DTEND:20270509T023000Z
-DTSTAMP:20270508T233000Z
-UID:tuxedobillet--P3R7t8GNdY76EV5xOIA--P4Z5skN9JkZqkpj_Am_
-DESCRIPTION:Tickets: https://palaismontcalm-pmmm.tuxedobillet.com/\nArtist
- s: Steve Hackett avec l'OSQ
-LOCATION:palaismontcalm-pmmm
-END:VEVENT
 END:VCALENDAR
