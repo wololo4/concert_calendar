@@ -19,6 +19,10 @@ VENUE_ALIASE = {
         "HISTORY",
         "History Toronto"
     ],
+    "Palais Montcalm: [
+        "Palais Montcalm",
+        "Palais Montcalm - Maison de la musique, 995 place D'Youville",
+    ],
     "Pawn Shop Live": [
         "Pawn Shop Live",
         "Pawn Shop Live (formally known as Union Hall)",
@@ -65,6 +69,7 @@ VENUE_CITY = {
     "Petit Campus": "Montreal",
     "Piranha Bar": "Montreal",
     "Place Bell": "Montreal", 
+    "Salle Jean-Michel Bergot": "Montreal",
     "Salle Wilfrid-Pelletier": "Montreal",
     "Le Studio TD": "Montreal",
     "Théâtre Beanfield": "Montreal",
@@ -82,6 +87,7 @@ VENUE_CITY = {
     "L'Anti Bar": "Quebec",
     "L'Impérial": "Quebec",
     "Palais Montcalm": "Quebec",
+    "Salle Dina Bélanger": "Quebec",
     "Salle Montaigne" : "Quebec", 
     "La Source de la Martinière": "Quebec",
     "Studio Sonum": "Quebec",
