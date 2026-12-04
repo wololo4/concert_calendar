@@ -19,7 +19,7 @@ VENUE_ALIASE = {
         "HISTORY",
         "History Toronto"
     ],
-    "Palais Montcalm: [
+    "Palais Montcalm": [
         "Palais Montcalm",
         "Palais Montcalm - Maison de la musique, 995 place D'Youville",
     ],
