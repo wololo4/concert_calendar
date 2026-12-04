@@ -61,4 +61,14 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/event/Z7r9jZ1AA7ord\nArti
  sts: Steve Hackett
 LOCATION:Palais Montcalm\, 995 Rue D'Youville
 END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🎵 | IQ à Québec
+DTSTART:20270620T000000Z
+DTEND:20270620T030000Z
+DTSTAMP:20270620T000000Z
+UID:tuxedobillet--P575nzScLZ-s8zIoZYn--P5760yQE8x5Zqu5V-Ux
+DESCRIPTION:Tickets: https://jlcmusikproductions.tuxedobillet.com/\nArtist
+ s: IQ à Québec
+LOCATION:Salle Dina Bélanger
+END:VEVENT
 END:VCALENDAR
