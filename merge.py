@@ -119,13 +119,13 @@ def fetch_and_parse_feed(feed, session):
       cal = build_event_ticketweb(parse_ticketweb_html(raw, artists))
     elif parser_key == "tuxedobillet":
       shows_data = fetch_tuxedobillet_data(url)
-      venue = TUXEDOBILLET_VENUES.get(label, label)
       parsed = parse_tuxedobillet_data(
           shows_data,
           params.get("artists", []),
-          venue,
-          url,
+          venue=None,
+          base_url=url,
       )
+
       cal = build_event_tuxedobillet(parsed)
       return list(cal.walk("VEVENT")), None
     else:
