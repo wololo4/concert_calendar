@@ -143,17 +143,39 @@ for _canonical, _aliases in VENUE_ALIASE.items():
         for _alias in _aliases:
             _NORM_INDEX.setdefault(_norm(_alias), VENUE_CITY[_canonical])
 
+# Longest names first, so "History Ottawa" wins over "History",
+# and "Salle Montaigne - Cégep Limoilou" over "Salle Montaigne".
+_NORM_BY_LENGTH = sorted(_NORM_INDEX.items(), key=lambda kv: len(kv[0]), reverse=True)
+
+
+def _lookup(key):
+    n = _norm(key)
+    if not n:
+        return None
+    # 1. exact match on normalized name
+    if n in _NORM_INDEX:
+        return _NORM_INDEX[n]
+    # 2. venue appears inside a longer string (event title, "venue, address", etc.)
+    #    Padded with spaces so we match whole words only.
+    padded = f" {n} "
+    for name, city in _NORM_BY_LENGTH:
+        if f" {name} " in padded:
+            return city
+    return None
+
 
 class _VenueCity(dict):
     def get(self, key, default=None):
         if dict.__contains__(self, key):
             return dict.__getitem__(self, key)
-        return _NORM_INDEX.get(_norm(key), default)
+        found = _lookup(key)
+        return default if found is None else found
 
     def __missing__(self, key):
-        found = _NORM_INDEX.get(_norm(key))
+        found = _lookup(key)
         if found is None:
             raise KeyError(key)
         return found
+
 
 VENUE_CITY = _VenueCity(VENUE_CITY)
