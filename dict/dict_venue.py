@@ -22,6 +22,7 @@ VENUE_ALIASE = {
     "Palais Montcalm": [
         "Palais Montcalm",
         "Palais Montcalm - Maison de la musique, 995 place D'Youville",
+        "Palais Montcalm - Maison de la musique",
     ],
     "Pawn Shop Live": [
         "Pawn Shop Live",
