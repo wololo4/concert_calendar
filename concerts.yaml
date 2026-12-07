@@ -166,6 +166,12 @@ sources:
       saturday: ["21:30", "20:00", "18:30", "17:15", "16:00", "15:00"]
       sunday: ["21:30", "20:00", "18:30", "17:00", "16:00", "15:00"]
 
+  - parser: ticketpro
+    base_urls:
+      - https://ww1.ticketpro.ca/
+      - https://ww2.ticketpro.ca/
+      - https://ww3.ticketpro.ca/
+
   - parser: ticketweb
     base_url: https://www.ticketweb.ca/venue/
     venues:
