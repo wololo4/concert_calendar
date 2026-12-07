@@ -122,7 +122,7 @@ artists:
 sources:
   - parser: ticketmaster
     url: https://app.ticketmaster.com/discovery/v2/events.json
-    city: [Calgary, Edmonton, Halifax, Laval, Montreal, Ottawa, Quebec, Regina, Toronto, Vancouver, Winnipeg]
+    city: [Calgary, Edmonton, Halifax, Laval, Montreal, Mississauga, Ottawa, Quebec, Regina, Toronto, Vancouver, Winnipeg]
     country: CA
 
   - parser: eventbrite
