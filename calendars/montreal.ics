@@ -142,6 +142,17 @@ DESCRIPTION:Tickets: https://www.universe.com/events/elder-tickets-DJK2NP?
 LOCATION:Fairmount Theatre\, 5240 Avenue du Parc
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:🎵 | STEVE HACKETT - Best Of Genesis & Solo Gems Tour
+DTSTART:20270504T230000Z
+DTEND:20270505T020000Z
+DTSTAMP:20270504T230000Z
+UID:ticketpro-ww1-7585
+DESCRIPTION:Tickets: https://ww1.ticketpro.ca/event.php?event_id=7585\nArt
+ ists: STEVE HACKETT - Best Of Genesis & Solo Gems Tour\nDate on the site: 
+ 4 mai 2027\nStart time assumed 19:00 (not listed on the page).
+LOCATION:Théâtre St-Denis\, Montréal\, QC
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:🎵 | IQ à Ste-Thérèse
 DTSTART:20270619T000000Z
 DTEND:20270619T030000Z
