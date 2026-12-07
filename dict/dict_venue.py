@@ -43,6 +43,9 @@ VENUE_ALIASE = {
         "The Theatre at Great Canadian",
         "The Theatre at Great Canadian Toronto"
     ],
+    "Théâtre St-Denis": [
+        "Théâtre St-Denis",
+        "Théâtre St-Denis, Montréal, QC",
 }
 
 VENUE_CITY = {
@@ -75,6 +78,7 @@ VENUE_CITY = {
     "Le Studio TD": "Montreal",
     "Théâtre Beanfield": "Montreal",
     "Théâtre Paradoxe": "Montreal",
+    "Théâtre St-Denis": "Montreal",
 
     "The 27 Club": "Ottawa",
     "The Bronson": "Ottawa",
