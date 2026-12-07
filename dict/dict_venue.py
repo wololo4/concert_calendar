@@ -46,6 +46,7 @@ VENUE_ALIASE = {
     "Théâtre St-Denis": [
         "Théâtre St-Denis",
         "Théâtre St-Denis, Montréal, QC",
+    ],
 }
 
 VENUE_CITY = {
