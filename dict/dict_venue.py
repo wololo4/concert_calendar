@@ -109,6 +109,7 @@ VENUE_CITY = {
     "Hard Luck Bar": "Toronto",
     "HISTORY": "Toronto",
     "Lee's Palace": "Toronto",
+    "Living Arts Centre Auditorium": "Toronto",
     "Massey Hall": "Toronto",
     "The Opera House": "Toronto",
     "RBC Amphitheatre": "Toronto",
