@@ -24,6 +24,7 @@ from parser.ovation import build_event_ovation, parse_ovation_html
 from parser.manual import build_event_manual
 from parser.morsefest import build_event_morsefest, parse_morsefest_html
 from parser.progstorm import build_progstorm_calendar, parse_progstorm_html
+from parser.ticketpro import build_event_ticketpro, parse_ticketpro_html
 from parser.ticketweb import build_event_ticketweb, parse_ticketweb_html
 from parser.tuxedobillet import fetch_tuxedobillet_data, parse_tuxedobillet_data, build_event_tuxedobillet, TUXEDOBILLET_VENUES
 from tickets import load_state, mark_events, sync_issue
@@ -31,8 +32,7 @@ from tickets import load_state, mark_events, sync_issue
 CITIES = {"Montreal"}  # cities listed in the ticket checklist issue
 
 DEFAULT_HEADERS = {"User-Agent": "Mozilla/5.0"}
-HEADERS_BY_PARSER = {"ticketweb": BROWSER_HEADERS}
-
+HEADERS_BY_PARSER = {"ticketweb": BROWSER_HEADERS, "ticketpro": BROWSER_HEADERS}
 
 def get_robust_session():
   s = requests.Session()
@@ -128,6 +128,8 @@ def fetch_and_parse_feed(feed, session):
 
       cal = build_event_tuxedobillet(parsed)
       return list(cal.walk("VEVENT")), None
+    elif parser_key == "ticketpro":
+      cal = build_event_ticketpro(parse_ticketpro_html(raw, artists, url))
     else:
       msg = f"No handler for parser_key '{parser_key}' ({label})"
       print(f"⚠️ {msg}")
