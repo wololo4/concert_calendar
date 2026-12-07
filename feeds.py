@@ -126,6 +126,16 @@ def handle_progstorm(feeds, src, artists):
             "progstorm",
         ))
 
+@register_feed("ticketpro")
+def handle_ticketpro(feeds, src, artists):
+    for url in src.get("base_urls", []):
+        feeds.append((
+            "ticketpro",
+            urlparse(url).hostname.split(".")[0],
+            url,
+            {"artists": artists},
+            "ticketpro",
+        ))
 
 @register_feed("ticketweb")
 def handle_ticketweb(feeds, src, artists):
