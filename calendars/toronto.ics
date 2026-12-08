@@ -97,6 +97,17 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/haken-in-a-fever-dream-to
 LOCATION:The Danforth Music Hall\, 147 Danforth Ave.
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:🎵 | An Evening With Emerson\, Lake & Palmer
+DTSTART:20270403T000000Z
+DTEND:20270403T030000Z
+DTSTAMP:20270403T000000Z
+UID:tm-177Zv0G61NCwhFD
+DESCRIPTION:Tickets: https://www.ticketmaster.ca/an-evening-with-emerson-l
+ ake-palmer-mississauga-ontario-04-02-2027/event/100064A8CEC9B23B\nArtists:
+  Emerson Lake and Palmer
+LOCATION:Living Arts Centre Auditorium\, 4141 Living Arts Dr
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:🎵 | Elder - North American Tour 2026
 DTSTART:20270412T230000Z
 DTEND:20270413T020000Z
