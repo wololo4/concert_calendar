@@ -6,6 +6,7 @@ Artists with no attraction yet are re-checked every NEGATIVE_TTL_DAYS days and
 known IDs are refreshed every POSITIVE_TTL_DAYS days. Both are spread out so
 that only about ceil(n / TTL) artists are looked up per day.
 """
+import copy
 from datetime import datetime, timezone
 import json
 import os
@@ -13,6 +14,7 @@ import re
 import threading
 import time
 import unicodedata
+from zoneinfo import ZoneInfo
 
 from parser.ticketmaster import parse_ticketmaster_json
 
@@ -47,6 +49,14 @@ def _norm(s):
   s = unicodedata.normalize("NFKD", str(s).casefold())
   s = "".join(c for c in s if not unicodedata.combining(c))
   return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def _name_key(s):
+  """Name comparison that ignores case, accents, punctuation and & / and.
+
+  "Emerson, Lake and Palmer" and "Emerson Lake and Palmer" give the same key.
+  """
+  return _norm(str(s).replace("&", " and "))
 
 
 def _get(session, url, params):
@@ -122,11 +132,11 @@ def _lookup(session, attractions_url, apikey, artist):
       attractions_url,
       {"apikey": apikey, "keyword": artist, "size": 30},
   )
-  want = artist.casefold().strip()
+  want = _name_key(artist)
   found = []
   for a in (data.get("_embedded") or {}).get("attractions") or []:
-    # same exact-name rule your Ticketmaster parser uses
-    if str(a.get("name", "")).casefold().strip() == want and a.get("id"):
+    # same name once case, accents, punctuation and & / and are ignored
+    if _name_key(a.get("name", "")) == want and a.get("id"):
       found.append(a["id"])
   return sorted(set(found))
 
@@ -205,8 +215,122 @@ def _start(ev):
   return ((ev.get("dates") or {}).get("start") or {}).get("dateTime") or ""
 
 
+# French and English month names, accents stripped
+_MONTHS = {
+    name: number
+    for number, names in enumerate(
+        [
+            "january janvier jan janv",
+            "february fevrier feb fevr fev",
+            "march mars mar",
+            "april avril apr avr",
+            "may mai",
+            "june juin jun",
+            "july juillet jul juil",
+            "august aout aug",
+            "september septembre sep sept",
+            "october octobre oct",
+            "november novembre nov",
+            "december decembre dec",
+        ],
+        1,
+    )
+    for name in names.split()
+}
+# "18 et 19 septembre 2027", "28 - 30 mars 2027", "June 4 & 5 ..." is not read
+_INFO_DAYS = re.compile(
+    r"(?:(?:du|le|les|from) )?(\d{1,2}) (?:(et|and|au|to) )?(\d{1,2}) "
+    r"([a-z]+) (20\d{2})"
+)
+
+
+def _info_days(info):
+  """(year, month, [days]) from an info line like '18 et 19 septembre 2027'."""
+  s = unicodedata.normalize("NFKD", str(info or "").casefold().replace("&", " and "))
+  s = "".join(c for c in s if not unicodedata.combining(c))
+  s = re.sub(r"[-–—]", " to ", s)
+  s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+  m = _INFO_DAYS.fullmatch(s)
+  if not m or m[4] not in _MONTHS:
+    return None
+  first, second = int(m[1]), int(m[3])
+  if m[2] in ("au", "to"):  # a range: 28 - 30 mars
+    if not 0 < second - first <= 6:
+      return None
+    days = list(range(first, second + 1))
+  else:  # a list: 18 et 19 septembre
+    days = [first, second]
+  return int(m[5]), _MONTHS[m[4]], days
+
+
+def _expand_multiday(events):
+  """A weekend ticket is one event dated on one night: add the other nights.
+
+  Ticketmaster lists "Marillion - Week End 18 & 19 Septembre 2027" once, dated
+  Sept 19, with info "18 et 19 septembre 2027". Each other listed day gets a
+  copy of the event at the same local time, under its own id.
+  """
+  out = list(events)
+  for ev in events:
+    dates = ev.get("dates") or {}
+    start = dates.get("start") or {}
+    parsed = _info_days(ev.get("info"))
+    local, ltime = start.get("localDate"), start.get("localTime")
+    if not (parsed and ev.get("id") and local and ltime):
+      continue
+    if start.get("timeTBA") or start.get("noSpecificTime"):
+      continue
+    year, month, days = parsed
+    try:
+      when = datetime.strptime(local, "%Y-%m-%d").date()
+    except ValueError:
+      continue
+    if (when.year, when.month) != (year, month) or when.day not in days:
+      continue  # the info line does not match the event: leave it alone
+    try:
+      tz = ZoneInfo(dates.get("timezone") or "America/Toronto")
+    except Exception:
+      tz = ZoneInfo("America/Toronto")
+    for d in days:
+      if d == when.day:
+        continue
+      try:
+        day = when.replace(day=d)
+        local_dt = datetime.fromisoformat(f"{day.isoformat()}T{ltime}")
+      except ValueError:
+        continue
+      clone = copy.deepcopy(ev)
+      clone["id"] = f"{ev['id']}-{day:%Y%m%d}"
+      clone["dates"]["start"]["localDate"] = day.isoformat()
+      clone["dates"]["start"]["dateTime"] = (
+          local_dt.replace(tzinfo=tz)
+          .astimezone(timezone.utc)
+          .strftime("%Y-%m-%dT%H:%M:%SZ")
+      )
+      out.append(clone)
+  return out
+
+
+def _spellings(events, artists):
+  """Ticketmaster's own spelling of the artists found in these events.
+
+  "Emerson Lake and Palmer" for "Emerson, Lake and Palmer": handed to the
+  parser as well, in case it compares names exactly.
+  """
+  keys = {_name_key(a) for a in artists}
+  names = set()
+  for ev in events:
+    for att in (ev.get("_embedded") or {}).get("attractions") or []:
+      name = str(att.get("name") or "")
+      if name and _name_key(name) in keys:
+        names.add(name.lower())
+  return names
+
+
 def _parse(events, artists):
+  events = _expand_multiday(events)
   lowered = [a.lower() for a in artists]
+  lowered += sorted(_spellings(events, artists) - set(lowered))
   for ev in events:  # an empty venue list would crash the parser
     emb = ev.get("_embedded")
     if isinstance(emb, dict) and emb.get("venues") == []:
