@@ -11,6 +11,7 @@ from urllib3.util import Retry
 
 import tm_search
 from parser.festivals import check_festival_reminders
+from utils.dedupe import dedupe_same_show
 from utils.fetch import (
     BROWSER_HEADERS,
     fetch_eventbrite_html,
@@ -26,13 +27,18 @@ from parser.morsefest import build_event_morsefest, parse_morsefest_html
 from parser.progstorm import build_progstorm_calendar, parse_progstorm_html
 from parser.ticketpro import build_event_ticketpro, parse_ticketpro_html
 from parser.ticketweb import build_event_ticketweb, parse_ticketweb_html
-from parser.tuxedobillet import fetch_tuxedobillet_data, parse_tuxedobillet_data, build_event_tuxedobillet, TUXEDOBILLET_VENUES
+from parser.tuxedobillet import (
+    build_event_tuxedobillet,
+    fetch_tuxedobillet_data,
+    parse_tuxedobillet_data,
+)
 from tickets import load_state, mark_events, sync_issue
 
 CITIES = {"Montreal"}  # cities listed in the ticket checklist issue
 
 DEFAULT_HEADERS = {"User-Agent": "Mozilla/5.0"}
 HEADERS_BY_PARSER = {"ticketweb": BROWSER_HEADERS, "ticketpro": BROWSER_HEADERS}
+
 
 def get_robust_session():
   s = requests.Session()
@@ -77,6 +83,14 @@ def fetch_and_parse_feed(feed, session):
       check_festival_reminders(params["festivals"])
       return [], None
 
+    if parser_key == "tuxedobillet":
+      # read from a Firebase WebSocket: there is no HTML page to download
+      shows_data = fetch_tuxedobillet_data(url)
+      parsed = parse_tuxedobillet_data(
+          shows_data, params.get("artists", []), base_url=url
+      )
+      return list(build_event_tuxedobillet(parsed).walk("VEVENT")), None
+
     if parser_key == "ticketmaster":
       events, errors = tm_search.fetch_events(session, url, params)
       err = None
@@ -117,17 +131,6 @@ def fetch_and_parse_feed(feed, session):
       print("Found Progstorm events")
     elif parser_key == "ticketweb":
       cal = build_event_ticketweb(parse_ticketweb_html(raw, artists))
-    elif parser_key == "tuxedobillet":
-      shows_data = fetch_tuxedobillet_data(url)
-      parsed = parse_tuxedobillet_data(
-          shows_data,
-          params.get("artists", []),
-          venue=None,
-          base_url=url,
-      )
-
-      cal = build_event_tuxedobillet(parsed)
-      return list(cal.walk("VEVENT")), None
     elif parser_key == "ticketpro":
       cal = build_event_ticketpro(parse_ticketpro_html(raw, artists, url))
     else:
@@ -154,31 +157,6 @@ def get_event_start(ev):
     )
   except Exception:
     return datetime.max
-
-
-def _listing_rank(ev):
-  # lower is better: the plain ticketmaster.com link first, then the shortest
-  desc = str(ev.get("DESCRIPTION", ""))
-  return ("//www.ticketmaster." not in desc, len(desc))
-
-
-def dedupe_same_show(events):
-  """Same artist(s) at the same moment is one show listed twice.
-
-  Ticketmaster returns some shows both from its own catalogue and from the
-  venue's ticketing system (am.ticketmaster.com, long tracking links). Keep
-  the ticketmaster.com listing.
-  """
-  best = {}
-  for ev in events:
-    m = re.search(r"Artists: (.*)", str(ev.get("DESCRIPTION", "")))
-    if m:
-      key = ("show", get_event_start(ev), " ".join(m.group(1).lower().split()))
-    else:
-      key = ("uid", str(ev.get("UID")))
-    if key not in best or _listing_rank(ev) < _listing_rank(best[key]):
-      best[key] = ev
-  return list(best.values())
 
 
 def write_calendar(path, events):
@@ -221,7 +199,10 @@ def main():
     print("ABORTING: no events fetched, calendars left untouched.")
     sys.exit(1)
 
-  deduped = dedupe_same_show(unique.values())
+  # One show listed by several sources (same start, same city, same act)
+  deduped = dedupe_same_show(
+      unique.values(), extract_city_from_event, get_event_start
+  )
   if len(deduped) < len(unique):
     print(f"Removed {len(unique) - len(deduped)} duplicate listing(s)")
   unique = {str(ev.get("UID")): ev for ev in deduped}
