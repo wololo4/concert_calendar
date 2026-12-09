@@ -11,6 +11,7 @@ from urllib3.util import Retry
 
 import tm_search
 from parser.festivals import check_festival_reminders
+from utils import report
 from utils.dedupe import dedupe_same_show
 from utils.fetch import (
     BROWSER_HEADERS,
@@ -190,6 +191,8 @@ def main():
   # Same as before (unique by UID), but in feed order so the result is
   # the same on every run
   failed = [err for _, err in results if err]
+  for err in failed:
+    report.add("Failed feeds", err)
   unique = {}
   for events, _ in results:
     for ev in events:
@@ -197,6 +200,8 @@ def main():
 
   if not unique:
     print("ABORTING: no events fetched, calendars left untouched.")
+    report.add("Run problems", "No events fetched: calendars left untouched.")
+    report.publish()
     sys.exit(1)
 
   # One show listed by several sources (same start, same city, same act)
@@ -214,6 +219,8 @@ def main():
     state = load_state()
   except Exception as e:
     print(f"ABORTING: could not read the ticket checklist: {e}")
+    report.add("Run problems", f"Could not read the ticket checklist: {e}")
+    report.publish()
     sys.exit(1)
   mark_events(unique.values(), state)
 
@@ -222,6 +229,10 @@ def main():
     city = extract_city_from_event(ev)
     if city is None:
       print(f"⚠️ No city for: {ev.get('SUMMARY')} @ {ev.get('LOCATION')}")
+      report.add(
+          "Venues without a city",
+          f"{str(ev.get('SUMMARY')).removeprefix('🎵 | ')} @ {ev.get('LOCATION')}",
+      )
       continue
     city_events.setdefault(city, []).append(ev)
 
@@ -245,6 +256,8 @@ def main():
     )
   except Exception as e:
     print(f"⚠️ Could not update the checklist: {e}")
+
+  report.publish()
 
   print(f"\nFailed feeds: {len(failed)}")
   for err in failed[:20]:
