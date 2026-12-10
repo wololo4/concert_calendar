@@ -9,36 +9,13 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-import tm_search
-from parser.festivals import check_festival_reminders
+from dict.dict_venue import VENUE_ALIASE, VENUE_CITY
+from sources import SOURCES
+from tickets import load_state, mark_events, sync_issue
 from utils import report
 from utils.dedupe import dedupe_same_show
-from utils.fetch import (
-    BROWSER_HEADERS,
-    fetch_eventbrite_html,
-    fetch_ticketweb_html,
-)
-from dict.dict_venue import VENUE_ALIASE, VENUE_CITY
-from parser.imperialbell import build_event_imperialbell, parse_imperialbell_html
-from parser.eventbrite import build_eventbrite_calendar, parse_eventbrite_html
-from parser.lepointdevente import build_event_lpdv, parse_lpdv_html
-from parser.ovation import build_event_ovation, parse_ovation_html
-from parser.manual import build_event_manual
-from parser.morsefest import build_event_morsefest, parse_morsefest_html
-from parser.progstorm import build_progstorm_calendar, parse_progstorm_html
-from parser.ticketpro import build_event_ticketpro, parse_ticketpro_html
-from parser.ticketweb import build_event_ticketweb, parse_ticketweb_html
-from parser.tuxedobillet import (
-    build_event_tuxedobillet,
-    fetch_tuxedobillet_data,
-    parse_tuxedobillet_data,
-)
-from tickets import load_state, mark_events, sync_issue
 
 CITIES = {"Montreal"}  # cities listed in the ticket checklist issue
-
-DEFAULT_HEADERS = {"User-Agent": "Mozilla/5.0"}
-HEADERS_BY_PARSER = {"ticketweb": BROWSER_HEADERS, "ticketpro": BROWSER_HEADERS}
 
 
 def get_robust_session():
@@ -75,71 +52,15 @@ def extract_city_from_event(ev):
 def fetch_and_parse_feed(feed, session):
   """Returns (events, error). error is None when the feed succeeded."""
   parser_name, label, url, params, parser_key = feed
-  headers = HEADERS_BY_PARSER.get(parser_key, DEFAULT_HEADERS)
   try:
-    if parser_key == "manual":
-      return list(build_event_manual(params["events"]).walk("VEVENT")), None
-
-    if parser_key == "festival_reminder":
-      check_festival_reminders(params["festivals"])
-      return [], None
-
-    if parser_key == "tuxedobillet":
-      # read from a Firebase WebSocket: there is no HTML page to download
-      shows_data = fetch_tuxedobillet_data(url)
-      parsed = parse_tuxedobillet_data(
-          shows_data, params.get("artists", []), base_url=url
-      )
-      return list(build_event_tuxedobillet(parsed).walk("VEVENT")), None
-
-    if parser_key == "ticketmaster":
-      events, errors = tm_search.fetch_events(session, url, params)
-      err = None
-      if errors:
-        err = (
-            f"{parser_name}: {len(errors)} request(s) failed, "
-            f"first: {errors[0]}"
-        )
-        print(f"⚠️ {err}")
-      return events, err
-
-    if parser_key == "eventbrite":
-      raw = fetch_eventbrite_html(url)
-    elif parser_key == "ticketweb":
-      raw = fetch_ticketweb_html(session, url, headers)
-    else:
-      resp = session.get(url, headers=headers, timeout=15)
-      resp.raise_for_status()
-      raw = resp.content.decode("utf-8")
-    artists = [a.lower() for a in params.get("artists", [])]
-
-    if parser_key == "eventbrite":
-      cal = build_eventbrite_calendar(parse_eventbrite_html(raw, artists))
-    elif parser_key == "imperialbell":
-      cal = build_event_imperialbell(parse_imperialbell_html(raw, artists))
-    elif parser_key == "lepointdevente":
-      cal = build_event_lpdv(parse_lpdv_html(raw, artists))
-    elif parser_key == "morsefest":
-      cal = build_event_morsefest(parse_morsefest_html(raw, url))
-      print(f"Found {len(list(cal.walk('VEVENT')))} Morsefest events")
-    elif parser_key == "ovation":
-      parsed = parse_ovation_html(raw, artists)
-      cal = build_event_ovation(parsed)
-    elif parser_key == "progstorm":
-      cal = build_progstorm_calendar(
-          parse_progstorm_html(raw, params["times"])
-      )
-      print("Found Progstorm events")
-    elif parser_key == "ticketweb":
-      cal = build_event_ticketweb(parse_ticketweb_html(raw, artists))
-    elif parser_key == "ticketpro":
-      cal = build_event_ticketpro(parse_ticketpro_html(raw, artists, url))
-    else:
+    source = SOURCES.get(parser_key)
+    if source is None:
       msg = f"No handler for parser_key '{parser_key}' ({label})"
       print(f"⚠️ {msg}")
       return [], msg
-
-    return list(cal.walk("VEVENT")), None
+    result = source.run(feed, session)
+    # a source returns its events, or (events, error) when it only partly worked
+    return result if isinstance(result, tuple) else (result, None)
   except Exception as e:
     # never print the Ticketmaster API key
     msg = re.sub(r"apikey=[^&\s]+", "apikey=***", str(e))
