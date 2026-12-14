@@ -1,132 +1,153 @@
 from bs4 import BeautifulSoup
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from icalendar import Calendar
+from urllib.parse import urljoin
 from utils.ics import ICSEventBuilder
 from utils.match import build_pattern, matches
 import re
 import unicodedata
 from zoneinfo import ZoneInfo
 
-QUEBEC_TZ = ZoneInfo("America/Toronto")
+LOCAL_TZ = ZoneInfo("America/Toronto")
 UTC_TZ = ZoneInfo("UTC")
+BASE = "https://m.ovation.ca"
+
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun",
+          "jul", "aug", "sep", "oct", "nov", "dec"]
+WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+# "Thu, Jan 28, 8:00 p.m."  or  "Tue, Oct 26, 27, 8:00 p.m."
+DATE_RE = re.compile(
+    r"^([A-Za-z]{3})\.?,\s+([A-Za-z]{3,9})\.?\s+([\d,\s]+?),\s+"
+    r"(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?",
+    re.I,
+)
+
+# first match wins, checked against the card's venue text
+VENUES = {
+    "salle odyssée": "Salle Odyssée, 855 boul. de la Gappe, Gatineau",
+    "scène png": "Scène PNG, École polyvalente Nicolas-Gatineau, Gatineau",
+    "art-image": "Centre d'exposition Art-image, Gatineau",
+}
 
 
-def _strip_accents(s):
-  s = unicodedata.normalize("NFKD", str(s))
+def _norm(text):
+  s = unicodedata.normalize("NFKD", str(text).lower())
   return "".join(c for c in s if not unicodedata.combining(c))
 
 
-def _norm(s):
-  return _strip_accents(str(s).lower())
+def _clean(text):
+  return re.sub(r"\s+", " ", text).strip()
 
 
-FR_MONTHS = {
-    "janvier": 1,
-    "février": 2,
-    "mars": 3,
-    "avril": 4,
-    "mai": 5,
-    "juin": 6,
-    "juillet": 7,
-    "août": 8,
-    "septembre": 9,
-    "octobre": 10,
-    "novembre": 11,
-    "décembre": 12,
-}
-# also accept month names written without accents (fevrier, aout, decembre)
-FR_MONTHS.update({_strip_accents(k): v for k, v in list(FR_MONTHS.items())})
-
-# "6 novembre 2026", "1er novembre 2026", "vendredi 6 novembre 2026"
-DATE_RE = re.compile(
-    r"(\d{1,2})(?:er|st|nd|rd|th)?\s+([^\W\d_]+)\.?\s+(\d{4})", re.I
-)
-# "20h00", "20h", "20 h 30"
-TIME_RE = re.compile(r"(\d{1,2})\s*h\s*(\d{2})?", re.I)
-
-DEFAULT_TIME = "20h00"
+def _infer_year(weekday, month, day):
+  today = datetime.now(LOCAL_TZ).date()
+  for year in range(today.year, today.year + 3):
+    try:
+      d = date(year, month, day)
+    except ValueError:
+      continue
+    if d < today - timedelta(days=1):
+      continue
+    if weekday is None or d.weekday() == weekday:
+      return year
+  return None
 
 
-def parse_date_french(date_str):
-  date_part, _, time_part = date_str.partition(",")
-  m = DATE_RE.search(date_part)
-  if not m:
-    raise ValueError(f"unreadable date '{date_part.strip()}'")
-  day, month_name, year = m.groups()
-  month = FR_MONTHS.get(_norm(month_name))
-  if not month:
-    raise ValueError(f"unknown month '{month_name}'")
-  t = TIME_RE.search(time_part)
-  if not t:
-    raise ValueError(f"unreadable time '{time_part.strip()}'")
-  hour, minute = int(t.group(1)), int(t.group(2) or 0)
-  return datetime(int(year), month, int(day), hour, minute)
-
-
-def clean_title(title):
-  # cut at "@" or at a spaced dash, keep hyphenated words like "Forty-Year"
-  t = re.split(r"\s+[-–—]\s+", title.split("@")[0])[0]
-  return t.replace("\\", "").replace(" +", ",").strip()
-
-
-def parse_imperialbell_html(html, artists):
+def parse_ovation_html(html, artists):
   soup = BeautifulSoup(html, "html.parser")
   pattern = build_pattern(artists)
-  events = []
 
-  for item in soup.select("div#divShow"):
-    if not (article := item.find("article", class_="article-card")):
-      continue
-    if not (title_tag := article.find("strong", class_="article-card__title")):
+  shows = soup.select("div.show[data-event-id]")
+  if not shows:
+    print("⚠️ Ovation: no event cards found (layout change or blocked page)")
+    return []
+
+  events, n_dates = [], 0
+  for show in shows:
+    event_id = show["data-event-id"]
+
+    title_el = show.select_one(".title")
+    date_el = show.select_one(".long-date")
+    if not title_el or not date_el:
       continue
 
-    title = title_tag.get_text(strip=True)
+    title = _clean(title_el.get_text(" ", strip=True))
+    date_text = _clean(date_el.get_text(" ", strip=True))
+    m = DATE_RE.match(date_text)
+    if m:
+      n_dates += 1
+
     if not matches(pattern, title):
       continue
 
-    date_tag = article.find("p", class_="article-card__date")
-    time_tag = article.find("p", class_="article-card__time")
-    link = article.find("a", id="lnkTitle")
-    if not date_tag or not time_tag or not link:
-      print(f"⚠️ Imperial Bell: skipped '{title}' (date, time or link missing)")
+    # from here on the show is one of your artists, so report any drop
+    if not m:
+      print(f"⚠️ Ovation: skipped '{title}' (unreadable date '{date_text}')")
       continue
 
-    spans = time_tag.find_all("span")
-    hour_str = spans[1].get_text(strip=True) if len(spans) > 1 else None
+    wd_s, mon_s, days_s, hh, mm, ap = m.groups()
+    try:
+      month = MONTHS.index(mon_s[:3].lower()) + 1
+    except ValueError:
+      print(f"⚠️ Ovation: skipped '{title}' (unknown month '{mon_s}')")
+      continue
+    weekday = WEEKDAYS.index(wd_s[:3].lower()) if wd_s[:3].lower() in WEEKDAYS else None
+    days = [int(d) for d in re.findall(r"\d+", days_s)]
+    year = _infer_year(weekday, month, days[0])
+    if not year:
+      print(f"⚠️ Ovation: skipped '{title}' (no matching year for '{date_text}')")
+      continue
+    hour = int(hh) % 12 + (12 if ap.lower() == "p" else 0)
 
-    events.append({
-        "title": title,
-        "date_str": f"{date_tag.get_text(strip=True)}, {hour_str or DEFAULT_TIME}",
-        "time_assumed": hour_str is None,
-        "url": "https://www.imperialbell.com" + link["href"],
-        "venue": "L'Impérial, Quebec",
-    })
+    info_el = show.select_one(".info-show")
+    info_text = _norm(_clean(info_el.get_text(" ", strip=True))) if info_el else ""
+    venue = next((v for k, v in VENUES.items() if _norm(k) in info_text), None)
+    if venue is None:
+      print(
+          f"⚠️ Ovation: unknown venue for '{title}' "
+          f"(card text: '{info_text}'). Add it to VENUES."
+      )
+      venue = "Gatineau"
+
+    link = show.find("a", href=re.compile(r"/Event/Tickets/")) or show.find(
+        "a", href=re.compile(r"/Event/\?eventId=")
+    )
+    url = urljoin(BASE, link["href"]) if link else BASE
+
+    for day in days:
+      events.append({
+          "title": title,
+          "start": datetime(year, month, day, hour, int(mm)),
+          "url": url,
+          "venue": venue,
+          "uid": f"ovation{event_id}{year}{month:02d}{day:02d}",
+      })
+
+  if n_dates == 0:
+    print(
+        f"⚠️ Ovation: {len(shows)} cards but no readable dates "
+        "(date format changed?)"
+    )
   return events
 
 
-def build_event_imperialbell(events):
+def build_event_ovation(events):
   cal = Calendar()
   for ev in events:
-    try:
-      local_dt = parse_date_french(ev["date_str"]).replace(tzinfo=QUEBEC_TZ)
-    except Exception as e:
-      print(f"⚠️ Imperial Bell: skipped '{ev['title']}' ({e})")
-      continue
-    utc_dt = local_dt.astimezone(UTC_TZ)
-    title_uni = clean_title(ev["title"])
-
-    desc = f"Tickets: {ev['url']}\nArtists: {title_uni}"
-    if ev.get("time_assumed"):
-      desc += f"\nStart time assumed {DEFAULT_TIME} (not listed on the page)."
+    utc_dt = ev["start"].replace(tzinfo=LOCAL_TZ).astimezone(UTC_TZ)
+    title_uni = (
+        ev["title"].split("@")[0].replace("\\", "").replace(" +", ",").strip()
+    )
 
     vevent = (
         ICSEventBuilder()
-        .uid(f"imperialbell{ev['url'].rstrip('/').split('/')[-1]}")
+        .uid(ev["uid"])
         .start(utc_dt)
         .end(utc_dt + timedelta(hours=3))
         .summary(f"🎵 | {title_uni}")
         .location(ev["venue"])
-        .description(desc)
+        .description(f"Tickets: {ev['url']}\nArtists: {title_uni}")
         .build()
     )
     cal.add_component(vevent)
