@@ -2,6 +2,7 @@ from bs4 import BeautifulSoup
 from datetime import datetime, timedelta
 from icalendar import Calendar
 from utils.ics import ICSEventBuilder
+from utils.match import build_pattern, matches
 import re
 import unicodedata
 from zoneinfo import ZoneInfo
@@ -70,12 +71,7 @@ def clean_title(title):
 
 def parse_imperialbell_html(html, artists):
   soup = BeautifulSoup(html, "html.parser")
-  names = sorted({_norm(a) for a in artists if len(a) > 3}, key=len, reverse=True)
-  pattern = (
-      re.compile(r"\b(?:" + "|".join(re.escape(a) for a in names) + r")\b")
-      if names
-      else None
-  )
+  pattern = build_pattern(artists)
   events = []
 
   for item in soup.select("div#divShow"):
@@ -85,7 +81,7 @@ def parse_imperialbell_html(html, artists):
       continue
 
     title = title_tag.get_text(strip=True)
-    if not pattern or not pattern.search(_norm(title)):
+    if not matches(pattern, title):
       continue
 
     date_tag = article.find("p", class_="article-card__date")
