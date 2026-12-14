@@ -17,6 +17,7 @@ import unicodedata
 from zoneinfo import ZoneInfo
 
 from parser.ticketmaster import parse_ticketmaster_json
+from utils.match import name_key
 
 CACHE_FILE = "ticketmaster_ids.json"
 NEGATIVE_TTL_DAYS = 30    # re-check artists with no attraction this often
@@ -49,14 +50,6 @@ def _norm(s):
   s = unicodedata.normalize("NFKD", str(s).casefold())
   s = "".join(c for c in s if not unicodedata.combining(c))
   return re.sub(r"[^a-z0-9]+", " ", s).strip()
-
-
-def _name_key(s):
-  """Name comparison that ignores case, accents, punctuation and & / and.
-
-  "Emerson, Lake and Palmer" and "Emerson Lake and Palmer" give the same key.
-  """
-  return _norm(str(s).replace("&", " and "))
 
 
 def _get(session, url, params):
@@ -132,11 +125,11 @@ def _lookup(session, attractions_url, apikey, artist):
       attractions_url,
       {"apikey": apikey, "keyword": artist, "size": 30},
   )
-  want = _name_key(artist)
+  want = name_key(artist)
   found = []
   for a in (data.get("_embedded") or {}).get("attractions") or []:
     # same name once case, accents, punctuation and & / and are ignored
-    if _name_key(a.get("name", "")) == want and a.get("id"):
+    if name_key(a.get("name", "")) == want and a.get("id"):
       found.append(a["id"])
   return sorted(set(found))
 
@@ -311,32 +304,14 @@ def _expand_multiday(events):
   return out
 
 
-def _spellings(events, artists):
-  """Ticketmaster's own spelling of the artists found in these events.
-
-  "Emerson Lake and Palmer" for "Emerson, Lake and Palmer": handed to the
-  parser as well, in case it compares names exactly.
-  """
-  keys = {_name_key(a) for a in artists}
-  names = set()
-  for ev in events:
-    for att in (ev.get("_embedded") or {}).get("attractions") or []:
-      name = str(att.get("name") or "")
-      if name and _name_key(name) in keys:
-        names.add(name.lower())
-  return names
-
-
 def _parse(events, artists):
   events = _expand_multiday(events)
-  lowered = [a.lower() for a in artists]
-  lowered += sorted(_spellings(events, artists) - set(lowered))
   for ev in events:  # an empty venue list would crash the parser
     emb = ev.get("_embedded")
     if isinstance(emb, dict) and emb.get("venues") == []:
       emb["venues"] = [{}]
   try:
-    cal = parse_ticketmaster_json({"_embedded": {"events": events}}, lowered)
+    cal = parse_ticketmaster_json({"_embedded": {"events": events}}, artists)
     return list(cal.walk("VEVENT"))
   except Exception as e:
     print(
@@ -346,7 +321,7 @@ def _parse(events, artists):
     out = []
     for ev in events:
       try:
-        cal = parse_ticketmaster_json({"_embedded": {"events": [ev]}}, lowered)
+        cal = parse_ticketmaster_json({"_embedded": {"events": [ev]}}, artists)
         out.extend(cal.walk("VEVENT"))
       except Exception as e2:
         print(f"⚠️ Ticketmaster: skipped '{ev.get('name')}' ({type(e2).__name__}: {e2})")
