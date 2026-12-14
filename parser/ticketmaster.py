@@ -1,12 +1,12 @@
-
 from datetime import datetime, timedelta
 from icalendar import Calendar
 from utils.ics import ICSEventBuilder
+from utils.match import name_key
 
 
 def parse_ticketmaster_json(raw_json, artists):
     cal = Calendar()
-    artists_lower = {a.lower().strip() for a in artists}
+    artist_keys = {name_key(a) for a in artists}
     seen_events = set()
 
     for ev in raw_json.get("_embedded", {}).get("events", []):
@@ -34,8 +34,8 @@ def parse_ticketmaster_json(raw_json, artists):
         ]
 
         matched = (
-            any(a.casefold() in artists_lower for a in names)
-            or name_lower in artists_lower
+            any(name_key(a) in artist_keys for a in names)
+            or name_key(name) in artist_keys
         )
         if not matched:
             continue
