@@ -1,16 +1,5 @@
 BEGIN:VCALENDAR
 BEGIN:VEVENT
-SUMMARY:🎵 | The Pineapple Thief
-DTSTART:20261214T020000Z
-DTEND:20261214T050000Z
-DTSTAMP:20261214T020000Z
-UID:tm-1AoZk36GkdeWtrY
-DESCRIPTION:Tickets: https://www.ticketmaster.ca/the-pineapple-thief-vanco
- uver-british-columbia-12-13-2026/event/11006487C2F697B0\nArtists: The Pine
- apple Thief
-LOCATION:Hollywood Theatre\, 3123 W Broadway
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:🎵 | RUSH: Fifty Something
 DTSTART:20261216T023000Z
 DTEND:20261216T053000Z
