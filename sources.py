@@ -254,6 +254,12 @@ _add("progstorm", _feeds_progstorm, _html_run(
     note=lambda ev: "Found Progstorm events",
 ))
 
+_add("theexchangelive",
+     _single("theexchangelive", "url", "Missing url for The Exchange"),
+     _html_run("parser.theexchangelive",
+               "parse_theexchangelive_html",
+               "build_event_theexchangelive"))
+
 _add("ticketweb", _feeds_ticketweb, _html_run(
     "parser.ticketweb", "parse_ticketweb_html", "build_event_ticketweb",
     fetch=lambda url, session, headers: fetch_ticketweb_html(session, url, headers),
