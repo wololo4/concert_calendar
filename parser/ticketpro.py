@@ -2,6 +2,7 @@ from bs4 import BeautifulSoup
 from datetime import date, datetime, time, timedelta
 from icalendar import Calendar
 from utils.ics import ICSEventBuilder
+from utils.match import build_pattern, matches
 from urllib.parse import urljoin, urlparse
 import re
 import unicodedata
@@ -10,7 +11,6 @@ from zoneinfo import ZoneInfo
 UTC_TZ = ZoneInfo("UTC")
 DEFAULT_TZ = ZoneInfo("America/Toronto")
 DEFAULT_TIME = time(19, 0)  # the listing gives a day, never a time
-MIN_NAME_LEN = 2  # so that a band like IQ can match
 
 # "Hommage à Rush", "Tribute to ...": judged on the title only
 SKIP_TRIBUTES = True
@@ -92,16 +92,9 @@ def parse_ticketpro_html(html, artists, base_url="https://ww1.ticketpro.ca/"):
   if not titles:
     return []  # empty page, nothing to add
 
-  names = sorted(
-      {_norm(a) for a in artists if a and len(_norm(a)) >= MIN_NAME_LEN},
-      key=len,
-      reverse=True,
-  )
-  if not names:
+  pattern = build_pattern(artists)
+  if pattern is None:
     return []
-  pattern = re.compile(
-      r"(?<!\w)(?:" + "|".join(re.escape(n) for n in names) + r")(?!\w)"
-  )
 
   events, seen = [], set()
   for h2 in titles:
@@ -118,7 +111,7 @@ def parse_ticketpro_html(html, artists, base_url="https://ww1.ticketpro.ca/"):
     title = ", ".join(pieces[:-1])
     if SKIP_TRIBUTES and TRIBUTE.search(_norm(title)):
       continue
-    if not pattern.search(_norm(title)):
+    if not matches(pattern, title):
       continue
 
     day = parse_date_any(pieces[-1])
