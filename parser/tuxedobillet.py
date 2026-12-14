@@ -3,7 +3,6 @@ import json
 import os
 import re
 import time
-import unicodedata
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
 
@@ -11,6 +10,7 @@ from icalendar import Calendar
 
 from utils.fetch import _new_page
 from utils.ics import ICSEventBuilder
+from utils.match import build_pattern, matches, normalize
 
 # Optional per-site override of the venue text, only if the site's own data is
 # wrong. Normally empty: the venue is read from the site (see _venue_from_meta).
@@ -18,7 +18,6 @@ TUXEDOBILLET_VENUES = {}
 
 FIREBASE_WS = "firebaseio.com/.ws"
 UTC_TZ = timezone.utc
-MIN_NAME_LEN = 2  # so that a band like IQ can match
 # tribute shows ("Hommage à Rush à Québec"): judged on the title only, because
 # subtitles of real shows can mention the word (The Musical Box, for example)
 TRIBUTE = re.compile(r"\b(?:hommage|tribut|tribute)\b")
@@ -30,24 +29,6 @@ AURA_LIEU = re.compile(
 SALLE = re.compile(r"\b(Salle\s+[^.!]+?)\s*(?:[.!]|$)")
 TIMEOUT = 30  # seconds to wait for the shows to arrive
 SETTLE = 1.0  # stop once no new frame came in for this long
-
-
-def _normalize(value):
-    value = unicodedata.normalize("NFKD", str(value).lower().replace("’", "'"))
-    return "".join(c for c in value if not unicodedata.combining(c)).strip()
-
-
-def _build_artist_pattern(artists):
-    names = sorted(
-        {_normalize(a) for a in artists if a and len(_normalize(a)) >= MIN_NAME_LEN},
-        key=len,
-        reverse=True,
-    )
-    if not names:
-        return None
-    return re.compile(
-        r"(?<!\w)(?:" + "|".join(re.escape(n) for n in names) + r")(?!\w)"
-    )
 
 
 class _Frames:
@@ -269,7 +250,7 @@ def _show_venue(show, company, address):
     # 1. the presenter line names the hall: "Palais Montcalm - Maison de la
     #    musique" (first subtitle), when it carries the organizer's name
     first = next((t.strip() for t in _subtitle_list(show) if t.strip()), "")
-    if company and first and _normalize(company) in _normalize(first):
+    if company and first and normalize(company) in normalize(first):
         return ", ".join(p for p in (first, address) if p)
 
     # 2. the end of the description names it: "aura lieu à la Salle ..."
@@ -283,7 +264,7 @@ def parse_tuxedobillet_data(shows_data, artists, venue=None, base_url=""):
     default = venue or getattr(shows_data, "venue", "") or "Unknown Venue"
     company = getattr(shows_data, "company", "")
     address = getattr(shows_data, "address", "")
-    pattern = _build_artist_pattern(artists)
+    pattern = build_pattern(artists)
     if pattern is None:
         return []
 
@@ -294,9 +275,9 @@ def parse_tuxedobillet_data(shows_data, artists, venue=None, base_url=""):
         title = str(show.get("title") or "").strip()
         if not title:
             continue
-        if TRIBUTE.search(_normalize(title)):
+        if TRIBUTE.search(normalize(title)):
             continue
-        if not pattern.search(_normalize(f"{title} {_subtitles(show)}")):
+        if not matches(pattern, f"{title} {_subtitles(show)}"):
             continue
 
         performances = show.get("events")
