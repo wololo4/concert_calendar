@@ -17,6 +17,10 @@ UTC_TZ = ZoneInfo("UTC")
 BASE_URL = "https://theexchangelive.ca"
 DEFAULT_DURATION = 3
 
+EXCLUDED_ARTISTS = [
+    "elder colossus",
+]
+
 
 def parse_event_date(date_str):
     """
@@ -42,7 +46,9 @@ def parse_event_date(date_str):
         return dt.replace(tzinfo=REGINA_TZ)
 
     # Also accept standard ISO 8601 dates
-    dt = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+    dt = datetime.fromisoformat(
+        date_str.replace("Z", "+00:00")
+    )
 
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=REGINA_TZ)
@@ -82,6 +88,7 @@ def extract_events(data):
 def parse_theexchangelive_html(html_content, artists):
     soup = BeautifulSoup(html_content, "html.parser")
     pattern = build_pattern(artists)
+
     events = []
     seen_urls = set()
 
@@ -99,6 +106,17 @@ def parse_theexchangelive_html(html_content, artists):
             title = clean_title(event.get("name", ""))
 
             if not title or not matches(pattern, title):
+                continue
+
+            # Exclude unwanted band-name matches
+            if any(
+                re.search(
+                    rf"\b{re.escape(band)}\b",
+                    title,
+                    re.I,
+                )
+                for band in EXCLUDED_ARTISTS
+            ):
                 continue
 
             start_date = event.get("startDate")
@@ -127,16 +145,11 @@ def parse_theexchangelive_html(html_content, artists):
                 else "The Exchange"
             )
 
-            description = html.unescape(
-                event.get("description", "")
-            ).strip()
-
             events.append({
                 "title": title,
                 "date_str": start_date,
                 "url": url,
                 "venue": f"{venue_name}, Regina, SK",
-                "description": description,
             })
 
             seen_urls.add(url)
@@ -169,9 +182,6 @@ def build_event_theexchangelive(events):
             f"Tickets: {ev['url']}\n"
             f"Artists: {title_uni}"
         )
-
-        if ev.get("description"):
-            desc += f"\n\n{ev['description']}"
 
         slug = ev["url"].rstrip("/").split("/")[-1]
 
