@@ -2,10 +2,10 @@ from bs4 import BeautifulSoup
 from datetime import datetime, timedelta
 from icalendar import Calendar
 from utils.ics import ICSEventBuilder
+from utils.match import build_pattern, matches
 import html as htmllib
 import json
 import re
-import unicodedata
 from zoneinfo import ZoneInfo
 
 MONTREAL_TZ = ZoneInfo("America/Toronto")
@@ -24,15 +24,6 @@ REGION_TZ = {
     "PE": ZoneInfo("America/Halifax"),
     "NL": ZoneInfo("America/St_Johns"),
 }
-
-
-def _strip_accents(s):
-  s = unicodedata.normalize("NFKD", s)
-  return "".join(c for c in s if not unicodedata.combining(c))
-
-
-def _norm(s):
-  return _strip_accents(str(s).lower())
 
 
 def parse_date_any(date_str):
@@ -63,12 +54,7 @@ def parse_ticketweb_html(html, artists):
   if not items:
     return []  # empty venue page, nothing to add
 
-  names = sorted({_norm(a) for a in artists if len(a) >= 3}, key=len, reverse=True)
-  pattern = (
-      re.compile(r"\b(?:" + "|".join(re.escape(a) for a in names) + r")\b")
-      if names
-      else None
-  )
+  pattern = build_pattern(artists)
 
   events = []
   for item in items:
@@ -80,8 +66,7 @@ def parse_ticketweb_html(html, artists):
 
     # support acts only appear in the performer list on multi-act bills
     performers = [p.get("name", "") for p in item.get("performer", [])]
-    haystack = _norm(" ".join([title, *map(htmllib.unescape, performers)]))
-    if not pattern or not pattern.search(haystack):
+    if not matches(pattern, " ".join([title, *map(htmllib.unescape, performers)])):
       continue
 
     location = item.get("location", {})
