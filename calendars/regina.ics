@@ -1,31 +1,5 @@
 BEGIN:VCALENDAR
 BEGIN:VEVENT
-SUMMARY:🎵 | The People Under The Stairs pt. 3 - Bats Out!\, Kelevra\, B
- lack Thunder\, Elder Colossus\, QC Cobras\, When Deserts Were Oceans\, A V
- oid\, The Chinchillas
-DTSTART:20261219T003000Z
-DTEND:20261219T033000Z
-DTSTAMP:20261219T003000Z
-UID:theexchangelive-peopleunderthestairs3-20261219
-DESCRIPTION:Tickets: https://theexchangelive.ca/event-calendar/post/people
- underthestairs3\nArtists: The People Under The Stairs pt. 3 - Bats Out!\, 
- Kelevra\, Black Thunder\, Elder Colossus\, QC Cobras\, When Deserts Were O
- ceans\, A Void\, The Chinchillas
-LOCATION:The Exchange\, Regina\, SK
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:🎵 | Beyond Creation 'The Aura' 15th Anniversary Tour w/Decrepit
-  Birth\, Vulvodynia
-DTSTART:20270212T003000Z
-DTEND:20270212T033000Z
-DTSTAMP:20270212T003000Z
-UID:theexchangelive-beyondcreation27-20270212
-DESCRIPTION:Tickets: https://theexchangelive.ca/event-calendar/post/beyond
- creation27\nArtists: Beyond Creation 'The Aura' 15th Anniversary Tour w/De
- crepit Birth\, Vulvodynia
-LOCATION:The Exchange\, Regina\, SK
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
 DTSTART:20270413T230000Z
 DTEND:20270414T020000Z
