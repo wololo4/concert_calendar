@@ -65,7 +65,7 @@ VENUE_CITY = {
     "Gus' Pub": "Halifax",
     "The Marquee Ballroom": "Halifax",
 
-    "Xerox": "Moncton",
+    "Xeroz": "Moncton",
     
     "Centre Bell": "Montreal",
     "Club Soda": "Montreal",
