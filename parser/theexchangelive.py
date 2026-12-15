@@ -4,7 +4,6 @@ from datetime import datetime, timedelta
 from icalendar import Calendar
 from urllib.parse import urljoin
 from utils.ics import ICSEventBuilder
-from utils.match import build_pattern, matches
 from zoneinfo import ZoneInfo
 import html
 import json
@@ -26,13 +25,9 @@ SITE_DATE_RE = re.compile(
 def parse_event_date(text):
     text = text.strip()
     if m := SITE_DATE_RE.fullmatch(text):
-        dt = datetime.strptime(
-            f"{m[1]} {m[2]}",
-            "%Y-%m-%d %H:%M"
-        )
+        dt = datetime.strptime(f"{m[1]} {m[2]}", "%Y-%m-%d %H:%M")
     else:
         dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
-
     return dt if dt.tzinfo else dt.replace(tzinfo=REGINA_TZ)
 
 
@@ -40,48 +35,68 @@ def clean_title(title):
     return html.unescape(str(title)).replace("\\", "").strip().rstrip(",")
 
 
+def normalize_name(name):
+    """Normalize names for exact comparison."""
+    return re.sub(r"[\W_]+", "", clean_title(name).casefold())
+
+
 def _events(data):
     """Every Event (or MusicEvent, ...) object of a JSON-LD document."""
     if isinstance(data, list):
         for item in data:
             yield from _events(item)
-
     elif isinstance(data, dict):
         kinds = data.get("@type", [])
         kinds = [kinds] if isinstance(kinds, str) else kinds
-
         if any(str(k).endswith("Event") for k in kinds):
             yield data
-
         yield from _events(data.get("@graph", []))
 
 
 def _performers(event):
-    """Extract individual performer names from JSON-LD."""
     people = event.get("performer") or []
-
     if isinstance(people, (dict, str)):
         people = [people]
 
-    performers = []
+    return [
+        clean_title(p["name"] if isinstance(p, dict) else p)
+        for p in people
+        if (isinstance(p, dict) and p.get("name"))
+        or isinstance(p, str)
+    ]
 
-    for person in people:
-        if isinstance(person, dict):
-            name = person.get("name")
-        elif isinstance(person, str):
-            name = person
-        else:
-            continue
 
-        if name:
-            performers.append(clean_title(name))
+def _headliner(title):
+    """Extract the headliner from the beginning of an event title."""
+    title = clean_title(title)
 
-    return performers
+    # Remove album names appearing in quotation marks.
+    title = re.split(r"\s+['\"“‘]", title, maxsplit=1)[0]
+
+    # Remove common supporting-act and tour descriptors.
+    title = re.split(
+        r"\s+(?:w/|with)\s+|"
+        r"\s+-\s+|"
+        r"\s+\+\s+|"
+        r",|"
+        r"\s+\d+(?:st|nd|rd|th)\s+anniversary\b|"
+        r"\s+tour\b",
+        title,
+        maxsplit=1,
+        flags=re.I
+    )[0]
+
+    return title.strip()
 
 
 def parse_theexchangelive_html(html_content, artists):
     soup = BeautifulSoup(html_content, "html.parser")
-    pattern = build_pattern(artists)
+
+    followed = {
+        normalize_name(artist)
+        for artist in artists
+        if normalize_name(artist)
+    }
 
     events, seen = [], set()
 
@@ -98,35 +113,33 @@ def parse_theexchangelive_html(html_content, artists):
                 continue
 
             performers = _performers(event)
+            headliner = _headliner(title)
 
-            # Prefer individual performers over the event title.
-            # The title is only used when performer information is missing.
-            match_text = " ".join(performers) if performers else title
+            # Match complete performer names or the extracted headliner.
+            # Never match a followed artist as a substring of another band.
+            matched = (
+                normalize_name(headliner) in followed
+                or any(normalize_name(p) in followed for p in performers)
+            )
 
-            if not matches(pattern, match_text):
+            if not matched:
                 continue
 
             start, url = event.get("startDate"), event.get("url")
 
             if not start or not url:
-                print(
-                    f"⚠️ The Exchange: skipped '{title}' "
-                    "(date or URL missing)"
-                )
+                print(f"⚠️ The Exchange: skipped '{title}' (date or URL missing)")
                 continue
 
             url = urljoin(BASE_URL, url)
 
             if (url, start) in seen:
                 continue
-
             seen.add((url, start))
 
             place = event.get("location") or {}
-
             if isinstance(place, list):
                 place = place[0] if place else {}
-
             name = place.get("name") if isinstance(place, dict) else None
 
             events.append({
@@ -141,7 +154,6 @@ def parse_theexchangelive_html(html_content, artists):
 
 def build_event_theexchangelive(events):
     cal = Calendar()
-
     for ev in events:
         try:
             utc_dt = parse_event_date(ev["date_str"]).astimezone(UTC_TZ)
@@ -150,7 +162,6 @@ def build_event_theexchangelive(events):
             continue
 
         slug = ev["url"].rstrip("/").split("/")[-1]
-
         vevent = (
             ICSEventBuilder()
             .uid(f"theexchangelive-{slug}-{utc_dt:%Y%m%d}")
@@ -158,12 +169,8 @@ def build_event_theexchangelive(events):
             .end(utc_dt + DURATION)
             .summary(f"🎵 | {ev['title']}")
             .location(ev["venue"])
-            .description(
-                f"Tickets: {ev['url']}\nArtists: {ev['title']}"
-            )
+            .description(f"Tickets: {ev['url']}\nArtists: {ev['title']}")
             .build()
         )
-
         cal.add_component(vevent)
-
     return cal
