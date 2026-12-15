@@ -31,4 +31,14 @@ DESCRIPTION:Tickets: https://www.ticketweb.ca/event/tyr-dynazty-w-dominum-
  the-starlite-room-tickets/14451534\nArtists: Týr
 LOCATION:The Starlite Room\, 10030 – 102 Street
 END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
+DTSTART:20270402T230000Z
+DTEND:20270403T020000Z
+DTSTAMP:20270402T230000Z
+UID:manualdemonkingomnividetour202720270402
+DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
+ nivide - Tour 2027
+LOCATION:Rendezvous
+END:VEVENT
 END:VCALENDAR

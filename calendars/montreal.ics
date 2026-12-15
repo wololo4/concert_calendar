@@ -110,6 +110,16 @@ DESCRIPTION:TICKET BOUGHT\n\nTickets: https://www.ticketmaster.ca/haken-in
 LOCATION:Théâtre Beanfield\, 2490 Rue Notre-Dame Ouest
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
+DTSTART:20270327T230000Z
+DTEND:20270328T020000Z
+DTSTAMP:20270327T230000Z
+UID:manualdemonkingomnividetour202720270327
+DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
+ nivide - Tour 2027
+LOCATION:Piranha Bar
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:🎵 | Welcome Back My Friends - An Evening with Emerson\, Lake & 
  Palmer
 DTSTART:20270402T000000Z

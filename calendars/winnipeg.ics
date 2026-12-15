@@ -21,6 +21,16 @@ DESCRIPTION:Tickets: https://www.ticketweb.ca/event/tyr-dynazty-presented-
 LOCATION:Pyramid Cabaret\, 176 Fort Street
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
+DTSTART:20270331T230000Z
+DTEND:20270401T020000Z
+DTSTAMP:20270331T230000Z
+UID:manualdemonkingomnividetour202720270331
+DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
+ nivide - Tour 2027
+LOCATION:Sidestage
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:🎵 | Angine de Poitrine\, Presented by Winnipeg Folk Festival
 DTSTART:20270407T010000Z
 DTEND:20270407T040000Z

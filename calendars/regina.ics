@@ -25,4 +25,14 @@ DESCRIPTION:Tickets: https://theexchangelive.ca/event-calendar/post/beyond
  crepit Birth\, Vulvodynia
 LOCATION:The Exchange\, Regina\, SK
 END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
+DTSTART:20270413T230000Z
+DTEND:20270414T020000Z
+DTSTAMP:20270413T230000Z
+UID:manualdemonkingomnividetour202720270413
+DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
+ nivide - Tour 2027
+LOCATION:The Exchange
+END:VEVENT
 END:VCALENDAR

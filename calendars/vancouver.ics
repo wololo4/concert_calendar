@@ -62,6 +62,16 @@ DESCRIPTION:Tickets: https://www.eventbrite.ca/e/tyr-tickets-2004976512722
 LOCATION:Rickshaw Theatre\, 254 E. Hastings Street
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
+DTSTART:20270410T230000Z
+DTEND:20270411T020000Z
+DTSTAMP:20270410T230000Z
+UID:manualdemonkingomnividetour202720270410
+DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
+ nivide - Tour 2027
+LOCATION:Astoria Pub
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:🎵 | Meshuggah w/ Testament
 DTSTART:20270416T020000Z
 DTEND:20270416T050000Z
