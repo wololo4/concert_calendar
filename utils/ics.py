@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import timedelta, timezone
 from icalendar import Event
 
 
@@ -44,3 +44,41 @@ class ICSEventBuilder:
         if "DTSTAMP" not in self.event and "DTSTART" in self.event:
             self.event["DTSTAMP"] = self.event["DTSTART"]
         return self.event
+
+
+def concert_event(
+    uid,
+    start,
+    title,
+    location,
+    *,
+    end=None,
+    duration=timedelta(hours=3),
+    ticket_url=None,
+    artists=None,
+    description_prefix=None,
+    notes=(),
+):
+    """Build the standard concert VEVENT, with optional source-specific notes."""
+    if isinstance(artists, str):
+        artists = [artists]
+
+    description = [description_prefix] if description_prefix else []
+    if ticket_url is not None:
+        description.append(f"Tickets: {ticket_url}")
+    if artists:
+        description.append(f"Artists: {', '.join(artists)}")
+    if isinstance(notes, str):
+        notes = [notes]
+    description.extend(notes)
+
+    return (
+        ICSEventBuilder()
+        .uid(uid)
+        .start(start)
+        .end(end if end is not None else start + duration)
+        .summary(f"🎵 | {title}")
+        .location(location)
+        .description("\n".join(description))
+        .build()
+    )

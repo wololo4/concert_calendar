@@ -3,7 +3,7 @@ from icalendar import Calendar
 import json
 import re
 import unicodedata
-from utils.ics import ICSEventBuilder
+from utils.ics import concert_event
 from zoneinfo import ZoneInfo
 
 MONTREAL_TZ = ZoneInfo("America/Toronto")
@@ -85,15 +85,14 @@ def _build_event(ev):
   address = ((loc.get("address") or {}).get("address_1") or "").strip()
   location = ", ".join(p for p in (venue_name, address) if p)
 
-  return (
-      ICSEventBuilder()
-      .uid(f"eventbrite{ev['id']}")
-      .start(utc_start)
-      .end(utc_end)
-      .summary(f"🎵 | {name}")
-      .location(location)
-      .description(f"Tickets: {ev.get('url', '')}\nArtists: {', '.join(artists)}")
-      .build()
+  return concert_event(
+      f"eventbrite{ev['id']}",
+      utc_start,
+      name,
+      location,
+      end=utc_end,
+      ticket_url=ev.get("url", ""),
+      artists=artists,
   )
 
 

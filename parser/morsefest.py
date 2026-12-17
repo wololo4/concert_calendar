@@ -2,7 +2,8 @@ from bs4 import BeautifulSoup
 from datetime import date, datetime, timedelta
 from icalendar import Calendar
 from urllib.parse import urljoin, urlparse
-from utils.ics import ICSEventBuilder
+from utils.dates import month_number
+from utils.ics import concert_event
 from zoneinfo import ZoneInfo
 import re
 import unicodedata
@@ -11,21 +12,6 @@ MONTREAL_TZ = ZoneInfo("America/Toronto")
 UTC_TZ = ZoneInfo("UTC")
 
 DEFAULT_START_HOUR = 19  # the listing has no show times
-
-MONTHS = {
-    month.lower(): i
-    for i, month in enumerate(
-        [
-            "January", "February", "March", "April",
-            "May", "June", "July", "August",
-            "September", "October", "November", "December",
-        ],
-        1,
-    )
-}
-MONTHS.update({name[:3]: number for name, number in MONTHS.copy().items()})
-MONTHS["sept"] = 9
-
 
 def _norm(text):
     s = unicodedata.normalize("NFKD", str(text).casefold())
@@ -51,8 +37,8 @@ def parse_morsefest_dates(date_text, year):
 
     if match:
         start_month_text, start_day, end_month_text, end_day = match.groups()
-        start_month = MONTHS.get(start_month_text.lower())
-        end_month = MONTHS.get((end_month_text or start_month_text).lower())
+        start_month = month_number(start_month_text)
+        end_month = month_number(end_month_text or start_month_text)
 
         if not start_month or not end_month:
             return []
@@ -74,7 +60,7 @@ def parse_morsefest_dates(date_text, year):
 
     single = re.fullmatch(r"([A-Za-z]+)\s+(\d{1,2})", text)
     if single:
-        month = MONTHS.get(single.group(1).lower())
+        month = month_number(single.group(1))
         if month:
             try:
                 return [date(year, month, int(single.group(2)))]
@@ -171,19 +157,18 @@ def build_event_morsefest(events):
                 f"{event_date.isoformat()}"
             )
 
-            vevent = (
-                ICSEventBuilder()
-                .uid(uid)
-                .start(local_start.astimezone(UTC_TZ))
-                .end(local_end.astimezone(UTC_TZ))
-                .summary("🎵 | Morsefest Montreal")
-                .location(event["venue"])
-                .description(
-                    f"Morsefest Montreal\nTickets: {event['url']}\n"
+            vevent = concert_event(
+                uid,
+                local_start.astimezone(UTC_TZ),
+                "Morsefest Montreal",
+                event["venue"],
+                end=local_end.astimezone(UTC_TZ),
+                ticket_url=event["url"],
+                description_prefix="Morsefest Montreal",
+                notes=[
                     f"Start time assumed {DEFAULT_START_HOUR}:00 "
-                    "(not listed on the page)."
-                )
-                .build()
+                    "(not listed on the page).",
+                ],
             )
             cal.add_component(vevent)
 

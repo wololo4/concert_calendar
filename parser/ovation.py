@@ -2,7 +2,8 @@ from bs4 import BeautifulSoup
 from datetime import date, datetime, timedelta
 from icalendar import Calendar
 from urllib.parse import urljoin
-from utils.ics import ICSEventBuilder
+from utils.dates import month_number
+from utils.ics import concert_event
 from utils.match import build_pattern, matches
 import re
 import unicodedata
@@ -12,8 +13,6 @@ LOCAL_TZ = ZoneInfo("America/Toronto")
 UTC_TZ = ZoneInfo("UTC")
 BASE = "https://m.ovation.ca"
 
-MONTHS = ["jan", "feb", "mar", "apr", "may", "jun",
-          "jul", "aug", "sep", "oct", "nov", "dec"]
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 # "Thu, Jan 28, 8:00 p.m."  or  "Tue, Oct 26, 27, 8:00 p.m."
@@ -88,7 +87,9 @@ def parse_ovation_html(html, artists):
 
     wd_s, mon_s, days_s, hh, mm, ap = m.groups()
     try:
-      month = MONTHS.index(mon_s[:3].lower()) + 1
+      month = month_number(mon_s)
+      if month is None:
+        raise ValueError(mon_s)
     except ValueError:
       print(f"⚠️ Ovation: skipped '{title}' (unknown month '{mon_s}')")
       continue
@@ -140,15 +141,13 @@ def build_event_ovation(events):
         ev["title"].split("@")[0].replace("\\", "").replace(" +", ",").strip()
     )
 
-    vevent = (
-        ICSEventBuilder()
-        .uid(ev["uid"])
-        .start(utc_dt)
-        .end(utc_dt + timedelta(hours=3))
-        .summary(f"🎵 | {title_uni}")
-        .location(ev["venue"])
-        .description(f"Tickets: {ev['url']}\nArtists: {title_uni}")
-        .build()
+    vevent = concert_event(
+        ev["uid"],
+        utc_dt,
+        title_uni,
+        ev["venue"],
+        ticket_url=ev["url"],
+        artists=title_uni,
     )
     cal.add_component(vevent)
   return cal

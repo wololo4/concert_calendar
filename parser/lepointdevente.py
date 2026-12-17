@@ -1,7 +1,8 @@
 from bs4 import BeautifulSoup
-from datetime import datetime, timedelta
+from datetime import datetime
 from icalendar import Calendar
-from utils.ics import ICSEventBuilder
+from utils.dates import month_number
+from utils.ics import concert_event
 from urllib.parse import urljoin
 import re
 import unicodedata
@@ -19,51 +20,6 @@ def _strip_accents(s):
 def _norm(s):
   return _strip_accents(str(s).lower())
 
-
-MONTHS = {
-    **{
-        m: i
-        for i, m in enumerate(
-            [
-                "janvier",
-                "février",
-                "mars",
-                "avril",
-                "mai",
-                "juin",
-                "juillet",
-                "août",
-                "septembre",
-                "octobre",
-                "novembre",
-                "décembre",
-            ],
-            1,
-        )
-    },
-    **{
-        m: i
-        for i, m in enumerate(
-            [
-                "january",
-                "february",
-                "march",
-                "april",
-                "may",
-                "june",
-                "july",
-                "august",
-                "september",
-                "october",
-                "november",
-                "december",
-            ],
-            1,
-        )
-    },
-}
-# also accept month names written without accents (fevrier, aout, decembre)
-MONTHS.update({_strip_accents(k): v for k, v in list(MONTHS.items())})
 
 # addresses for venues that only appear as card text (cafecampusshows page)
 KNOWN_ADDRESSES = {
@@ -94,11 +50,12 @@ def parse_date_any(date_str):
   )
   date_part, time_part = map(str.strip, date_str.split(","))
   tokens = _strip_accents(date_part.lower()).split()
+  first_month, second_month = month_number(tokens[0]), month_number(tokens[1])
 
-  if tokens[1] in MONTHS:
-    day, month, year = int(tokens[0]), MONTHS[tokens[1]], int(tokens[2])
-  elif tokens[0] in MONTHS:
-    month, day, year = MONTHS[tokens[0]], int(tokens[1]), int(tokens[2])
+  if second_month:
+    day, month, year = int(tokens[0]), second_month, int(tokens[2])
+  elif first_month:
+    month, day, year = first_month, int(tokens[1]), int(tokens[2])
   else:
     raise ValueError(f"Unknown date: {date_str}")
 
@@ -187,15 +144,13 @@ def build_event_lpdv(events):
     utc_dt = local_dt.astimezone(UTC_TZ)
     title_uni = clean_title(ev["title"])
 
-    vevent = (
-        ICSEventBuilder()
-        .uid(f"lpdv{ev['url'].split('/')[-1]}")
-        .start(utc_dt)
-        .end(utc_dt + timedelta(hours=3))
-        .summary(f"🎵 | {title_uni}")
-        .location(ev["venue"])
-        .description(f"Tickets: {ev['url']}\nArtists: {title_uni}")
-        .build()
+    vevent = concert_event(
+        f"lpdv{ev['url'].split('/')[-1]}",
+        utc_dt,
+        title_uni,
+        ev["venue"],
+        ticket_url=ev["url"],
+        artists=title_uni,
     )
     cal.add_component(vevent)
   return cal

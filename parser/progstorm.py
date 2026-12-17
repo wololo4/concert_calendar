@@ -1,7 +1,7 @@
 from bs4 import BeautifulSoup
 from datetime import datetime, timedelta
 from icalendar import Calendar
-from utils.ics import ICSEventBuilder
+from utils.ics import concert_event
 from zoneinfo import ZoneInfo
 
 MONTREAL_TZ = ZoneInfo("America/Toronto")
@@ -62,15 +62,13 @@ def build_progstorm_calendar(events):
   cal = Calendar()
   year = determine_festival_year()
   for ev in events:
-    vevent = (
-        ICSEventBuilder()
-        .uid(f"progstorm-{year}-{ev['day_name']}-{ev['index']}")
-        .start(ev["start_dt"].astimezone(UTC_TZ))
-        .end(ev["end_dt"].astimezone(UTC_TZ))
-        .summary(f"🎵 | {ev['band']}")
-        .location(ev["venue"])
-        .description(f"Concert: {ev['band']}\nJour: {ev['day_name'].capitalize()}")
-        .build()
+    vevent = concert_event(
+        f"progstorm-{year}-{ev['day_name']}-{ev['index']}",
+        ev["start_dt"].astimezone(UTC_TZ),
+        ev["band"],
+        ev["venue"],
+        end=ev["end_dt"].astimezone(UTC_TZ),
+        notes=f"Concert: {ev['band']}\nJour: {ev['day_name'].capitalize()}",
     )
     cal.add_component(vevent)
   return cal

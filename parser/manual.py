@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from icalendar import Calendar
-from utils.ics import ICSEventBuilder
-from utils.time import local_datetime, to_utc
+from utils.ics import concert_event
+from utils.time import local_datetime
 import re
 from zoneinfo import ZoneInfo
 
@@ -32,24 +32,20 @@ def build_event_manual(events):
       continue
 
     utc_dt = local_dt.astimezone(UTC_TZ)
-    utc_end = utc_dt + timedelta(hours=float(ev.get("hours", 3)))
+    duration = timedelta(hours=float(ev.get("hours", 3)))
+    utc_end = utc_dt + duration
     if utc_end < now:
       continue  # event is over: it leaves the calendar on its own
 
     slug = re.sub(r"\W+", "", title.lower())
-    description = f"Artists: {title}"
-    if ev.get("url"):
-      description = f"Tickets: {ev['url']}\n{description}"
-
-    vevent = (
-        ICSEventBuilder()
-        .uid(f"manual{slug}{day.replace('-', '')}")
-        .start(utc_dt)
-        .end(utc_end)
-        .summary(f"🎵 | {title}")
-        .location(str(ev.get("venue", "")))
-        .description(description)
-        .build()
+    vevent = concert_event(
+        f"manual{slug}{day.replace('-', '')}",
+        utc_dt,
+        title,
+        str(ev.get("venue", "")),
+        end=utc_end,
+        ticket_url=ev.get("url"),
+        artists=title,
     )
     cal.add_component(vevent)
   return cal

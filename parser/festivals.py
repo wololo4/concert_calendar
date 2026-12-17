@@ -1,7 +1,7 @@
 from datetime import date
 import os
-import unicodedata
 from utils.http import GitHubClient
+from utils.dates import month_number
 
 API = "https://api.github.com"
 TITLE = "Festival checks"
@@ -16,38 +16,14 @@ MONTH_NAMES = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
 ]
-MONTHS = {
-    name: number
-    for number, names in enumerate(
-        [
-            "january janvier jan",
-            "february fevrier feb fev",
-            "march mars mar",
-            "april avril apr avr",
-            "may mai",
-            "june juin jun",
-            "july juillet jul",
-            "august aout aug",
-            "september septembre sep sept",
-            "october octobre oct",
-            "november novembre nov",
-            "december decembre dec",
-        ],
-        1,
-    )
-    for name in names.split()
-}
 
 
 def _month_number(value):
   """1-12 from a month name (English or French) or a number."""
-  text = unicodedata.normalize("NFKD", str(value).strip().lower().rstrip("."))
-  text = "".join(c for c in text if not unicodedata.combining(c))
-  if text.isdigit() and 1 <= int(text) <= 12:
-    return int(text)
-  if text in MONTHS:
-    return MONTHS[text]
-  raise ValueError(f"unreadable festival month: {value!r}")
+  month = month_number(value)
+  if month is None:
+    raise ValueError(f"unreadable festival month: {value!r}")
+  return month
 
 
 def _next_edition(festival, today):
