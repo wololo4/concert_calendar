@@ -3,13 +3,13 @@ import json
 import os
 import re
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from urllib.parse import urljoin
 
 from icalendar import Calendar
 
 from utils.fetch import _new_page
-from utils.ics import ICSEventBuilder
+from utils.ics import concert_event
 from utils.match import build_pattern, matches, normalize
 
 # Optional per-site override of the venue text, only if the site's own data is
@@ -314,19 +314,15 @@ def build_event_tuxedobillet(events):
     for event in events:
         start = event["start"].astimezone(UTC_TZ)
 
-        description = f"Tickets: {event['url']}\nArtists: {event['title']}"
-        if event.get("producer"):
-            description += f"\nProducer: {event['producer']}"
-
-        vevent = (
-            ICSEventBuilder()
-            .uid(f"tuxedobillet-{event['show_id']}-{event['event_id']}")
-            .start(start)
-            .end(start + timedelta(hours=3))
-            .summary(f"🎵 | {event['title']}")
-            .location(event["venue"])
-            .description(description)
-            .build()
+        notes = [f"Producer: {event['producer']}"] if event.get("producer") else []
+        vevent = concert_event(
+            f"tuxedobillet-{event['show_id']}-{event['event_id']}",
+            start,
+            event["title"],
+            event["venue"],
+            ticket_url=event["url"],
+            artists=event["title"],
+            notes=notes,
         )
         cal.add_component(vevent)
     return cal

@@ -3,7 +3,7 @@ from bs4 import BeautifulSoup
 from datetime import datetime, timedelta
 from icalendar import Calendar
 from urllib.parse import urljoin
-from utils.ics import ICSEventBuilder
+from utils.ics import concert_event
 from zoneinfo import ZoneInfo
 import html
 import json
@@ -162,15 +162,14 @@ def build_event_theexchangelive(events):
             continue
 
         slug = ev["url"].rstrip("/").split("/")[-1]
-        vevent = (
-            ICSEventBuilder()
-            .uid(f"theexchangelive-{slug}-{utc_dt:%Y%m%d}")
-            .start(utc_dt)
-            .end(utc_dt + DURATION)
-            .summary(f"🎵 | {ev['title']}")
-            .location(ev["venue"])
-            .description(f"Tickets: {ev['url']}\nArtists: {ev['title']}")
-            .build()
+        vevent = concert_event(
+            f"theexchangelive-{slug}-{utc_dt:%Y%m%d}",
+            utc_dt,
+            ev["title"],
+            ev["venue"],
+            duration=DURATION,
+            ticket_url=ev["url"],
+            artists=ev["title"],
         )
         cal.add_component(vevent)
     return cal

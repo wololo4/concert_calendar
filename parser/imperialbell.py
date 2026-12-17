@@ -1,41 +1,15 @@
 from bs4 import BeautifulSoup
-from datetime import datetime, timedelta
+from datetime import datetime
 from icalendar import Calendar
-from utils.ics import ICSEventBuilder
+from utils.dates import month_number
+from utils.ics import concert_event
 from utils.match import build_pattern, matches
 import re
-import unicodedata
 from zoneinfo import ZoneInfo
 
 QUEBEC_TZ = ZoneInfo("America/Toronto")
 UTC_TZ = ZoneInfo("UTC")
 
-
-def _strip_accents(s):
-  s = unicodedata.normalize("NFKD", str(s))
-  return "".join(c for c in s if not unicodedata.combining(c))
-
-
-def _norm(s):
-  return _strip_accents(str(s).lower())
-
-
-FR_MONTHS = {
-    "janvier": 1,
-    "février": 2,
-    "mars": 3,
-    "avril": 4,
-    "mai": 5,
-    "juin": 6,
-    "juillet": 7,
-    "août": 8,
-    "septembre": 9,
-    "octobre": 10,
-    "novembre": 11,
-    "décembre": 12,
-}
-# also accept month names written without accents (fevrier, aout, decembre)
-FR_MONTHS.update({_strip_accents(k): v for k, v in list(FR_MONTHS.items())})
 
 # "6 novembre 2026", "1er novembre 2026", "vendredi 6 novembre 2026"
 DATE_RE = re.compile(
@@ -53,7 +27,7 @@ def parse_date_french(date_str):
   if not m:
     raise ValueError(f"unreadable date '{date_part.strip()}'")
   day, month_name, year = m.groups()
-  month = FR_MONTHS.get(_norm(month_name))
+  month = month_number(month_name)
   if not month:
     raise ValueError(f"unknown month '{month_name}'")
   t = TIME_RE.search(time_part)
@@ -115,19 +89,20 @@ def build_event_imperialbell(events):
     utc_dt = local_dt.astimezone(UTC_TZ)
     title_uni = clean_title(ev["title"])
 
-    desc = f"Tickets: {ev['url']}\nArtists: {title_uni}"
+    notes = []
     if ev.get("time_assumed"):
-      desc += f"\nStart time assumed {DEFAULT_TIME} (not listed on the page)."
+      notes.append(
+          f"Start time assumed {DEFAULT_TIME} (not listed on the page)."
+      )
 
-    vevent = (
-        ICSEventBuilder()
-        .uid(f"imperialbell{ev['url'].rstrip('/').split('/')[-1]}")
-        .start(utc_dt)
-        .end(utc_dt + timedelta(hours=3))
-        .summary(f"🎵 | {title_uni}")
-        .location(ev["venue"])
-        .description(desc)
-        .build()
+    vevent = concert_event(
+        f"imperialbell{ev['url'].rstrip('/').split('/')[-1]}",
+        utc_dt,
+        title_uni,
+        ev["venue"],
+        ticket_url=ev["url"],
+        artists=title_uni,
+        notes=notes,
     )
     cal.add_component(vevent)
   return cal

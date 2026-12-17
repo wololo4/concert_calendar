@@ -1,7 +1,8 @@
 from bs4 import BeautifulSoup
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 from icalendar import Calendar
-from utils.ics import ICSEventBuilder
+from utils.dates import month_number
+from utils.ics import concert_event
 from utils.match import build_pattern, matches
 from urllib.parse import urljoin, urlparse
 import re
@@ -9,7 +10,6 @@ import unicodedata
 from zoneinfo import ZoneInfo
 from utils.time import CANADA_TIMEZONES, local_datetime, to_utc
 
-UTC_TZ = ZoneInfo("UTC")
 DEFAULT_TZ = ZoneInfo("America/Toronto")
 DEFAULT_TIME = time(19, 0)  # the listing gives a day, never a time
 
@@ -19,30 +19,6 @@ TRIBUTE = re.compile(r"\b(?:hommage|tribut|tribute)\b")
 
 # the venue line only ends with a province code: "Théâtre St-Denis, Montréal, QC"
 PROVINCE_TZ = CANADA_TIMEZONES
-
-# French and English, accents stripped
-MONTHS = {
-    name: number
-    for number, names in enumerate(
-        [
-            "january janvier jan janv",
-            "february fevrier feb fevr fev",
-            "march mars mar",
-            "april avril apr avr",
-            "may mai",
-            "june juin jun",
-            "july juillet jul juil",
-            "august aout aug",
-            "september septembre sep sept",
-            "october octobre oct",
-            "november novembre nov",
-            "december decembre dec",
-        ],
-        1,
-    )
-    for name in names.split()
-}
-
 
 def _norm(s):
   s = unicodedata.normalize("NFKD", str(s).lower().replace("’", "'"))
@@ -62,9 +38,9 @@ def parse_date_any(text):
   day = re.search(r"\b(\d{1,2})(?:er|st|nd|rd|th)?\b", text)
   month = next(
       (
-          MONTHS[_norm(w)]
-          for w in re.findall(r"[^\W\d_]+", text)
-          if _norm(w) in MONTHS
+          parsed
+          for word in re.findall(r"[^\W\d_]+", text)
+          if (parsed := month_number(word)) is not None
       ),
       None,
   )
@@ -135,19 +111,17 @@ def build_event_ticketpro(events):
         local_datetime(ev["date"], DEFAULT_TIME.hour, DEFAULT_TIME.minute, tz)
     )
 
-    vevent = (
-        ICSEventBuilder()
-        .uid(ev["uid"])
-        .start(utc_dt)
-        .end(utc_dt + timedelta(hours=3))
-        .summary(f"🎵 | {ev['title']}")
-        .location(ev["venue"])
-        .description(
-            f"Tickets: {ev['url']}\nArtists: {ev['title']}\n"
-            f"Date on the site: {ev['date_text']}\n"
-            f"Start time assumed {DEFAULT_TIME:%H:%M} (not listed on the page)."
-        )
-        .build()
+    vevent = concert_event(
+        ev["uid"],
+        utc_dt,
+        ev["title"],
+        ev["venue"],
+        ticket_url=ev["url"],
+        artists=ev["title"],
+        notes=[
+            f"Date on the site: {ev['date_text']}",
+            f"Start time assumed {DEFAULT_TIME:%H:%M} (not listed on the page).",
+        ],
     )
     cal.add_component(vevent)
   return cal

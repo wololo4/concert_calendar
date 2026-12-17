@@ -1,6 +1,6 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 from icalendar import Calendar
-from utils.ics import ICSEventBuilder
+from utils.ics import concert_event
 from utils.match import name_key
 
 
@@ -64,20 +64,14 @@ def parse_ticketmaster_json(raw_json, artists):
             continue
         seen_events.add(event_key)
 
-        desc = f"Tickets: {ev.get('url', '')}"
-        if names:
-            desc += "\nArtists: " + ", ".join(names)
-
         # Prefer the redirect entry's UID, which represents the performance.
-        vevent = (
-            ICSEventBuilder()
-            .uid(f"tm-{ev.get('id', '')}")
-            .start(start_dt)
-            .end(start_dt + timedelta(hours=3))
-            .summary(f"🎵 | {name}")
-            .location(loc)
-            .description(desc)
-            .build()
+        vevent = concert_event(
+            f"tm-{ev.get('id', '')}",
+            start_dt,
+            name,
+            loc,
+            ticket_url=ev.get("url", ""),
+            artists=names or None,
         )
         cal.add_component(vevent)
 

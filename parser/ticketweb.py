@@ -1,7 +1,7 @@
 from bs4 import BeautifulSoup
-from datetime import datetime, timedelta
+from datetime import datetime
 from icalendar import Calendar
-from utils.ics import ICSEventBuilder
+from utils.ics import concert_event
 from utils.match import build_pattern, matches
 import html as htmllib
 import json
@@ -90,15 +90,13 @@ def build_event_ticketweb(events):
     utc_dt = local_dt.astimezone(UTC_TZ)
     title_uni = clean_title(ev["title"])
 
-    vevent = (
-        ICSEventBuilder()
-        .uid(f"tw{ev['url'].rstrip('/').split('/')[-1]}")
-        .start(utc_dt)
-        .end(utc_dt + timedelta(hours=3))
-        .summary(f"🎵 | {title_uni}")
-        .location(ev["venue"])
-        .description(f"Tickets: {ev['url']}\nArtists: {title_uni}")
-        .build()
+    vevent = concert_event(
+        f"tw{ev['url'].rstrip('/').split('/')[-1]}",
+        utc_dt,
+        title_uni,
+        ev["venue"],
+        ticket_url=ev["url"],
+        artists=title_uni,
     )
     cal.add_component(vevent)
   return cal
