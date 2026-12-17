@@ -8,7 +8,7 @@ Actions log. Editing an issue's text sends no email.
 from datetime import datetime, timezone
 import os
 import threading
-import requests
+from utils.http import GitHubClient
 
 API = "https://api.github.com"
 REPORT_TITLE = "Last run report"
@@ -30,16 +30,15 @@ def add(section, line):
 
 def _issues(repo, headers):
   """Newest issue for each title, open or closed (pull requests excluded)."""
+  client = GitHubClient(repo=repo, token=headers.get("Authorization", "").removeprefix("Bearer "), session=None)
   by_title = {}
   for page in range(1, 6):
-    resp = requests.get(
-        f"{API}/repos/{repo}/issues",
-        headers=headers,
+    items = client.get_json(
+        "/issues",
         params={"state": "all", "per_page": 100, "page": page},
-        timeout=15,
     )
-    resp.raise_for_status()
-    items = resp.json()
+    if items is None:
+      return by_title
     for i in items:
       if "pull_request" not in i:
         by_title.setdefault(i["title"], i)
@@ -114,19 +113,10 @@ def publish():
 
     existing = issues.get(REPORT_TITLE)
     if existing:
-      resp = requests.patch(
-          f"{API}/repos/{repo}/issues/{existing['number']}",
-          headers=headers,
-          json={"body": body},
-          timeout=15,
-      )
+      client = GitHubClient(repo=repo, token=token)
+      client.patch_json(f"/issues/{existing['number']}", {"body": body})
     else:
-      resp = requests.post(
-          f"{API}/repos/{repo}/issues",
-          headers=headers,
-          json={"title": REPORT_TITLE, "body": body},
-          timeout=15,
-      )
-    resp.raise_for_status()
+      client = GitHubClient(repo=repo, token=token)
+      client.post_json("/issues", {"title": REPORT_TITLE, "body": body})
   except Exception as e:
     print(f"⚠️ Could not update the run report: {e}")

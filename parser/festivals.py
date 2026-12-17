@@ -1,7 +1,7 @@
 from datetime import date
 import os
-import requests
 import unicodedata
+from utils.http import GitHubClient
 
 API = "https://api.github.com"
 TITLE = "Festival checks"
@@ -78,15 +78,14 @@ def _line(festival, edition, due, ticked):
 
 def _find_issue(repo, headers):
   """Newest issue titled TITLE, open or closed."""
+  client = GitHubClient(repo=repo, token=headers.get("Authorization", "").removeprefix("Bearer "))
   for page in range(1, 6):
-    resp = requests.get(
-        f"{API}/repos/{repo}/issues",
-        headers=headers,
+    items = client.get_json(
+        "/issues",
         params={"state": "all", "per_page": 100, "page": page},
-        timeout=15,
     )
-    resp.raise_for_status()
-    items = resp.json()
+    if items is None:
+      return None
     for i in items:
       if "pull_request" not in i and i["title"] == TITLE:
         return i
@@ -146,13 +145,8 @@ def check_festival_reminders(festivals, today=None):
   body = HEADER + "\n".join(lines) + "\n"
 
   if issue is None:
-    resp = requests.post(
-        f"{API}/repos/{repo}/issues",
-        headers=headers,
-        json={"title": TITLE, "body": body},
-        timeout=15,
-    )
-    resp.raise_for_status()
+    client = GitHubClient(repo=repo, token=token)
+    client.post_json("/issues", {"title": TITLE, "body": body})
     return
   if body.strip() == old.strip():
     return
@@ -160,10 +154,5 @@ def check_festival_reminders(festivals, today=None):
   patch = {"body": body}
   if newly_due:
     patch["state"] = "open"  # a festival just became due: do not let it hide
-  resp = requests.patch(
-      f"{API}/repos/{repo}/issues/{issue['number']}",
-      headers=headers,
-      json=patch,
-      timeout=15,
-  )
-  resp.raise_for_status()
+  client = GitHubClient(repo=repo, token=token)
+  client.patch_json(f"/issues/{issue['number']}", patch)
