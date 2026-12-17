@@ -50,7 +50,8 @@ def parse_date_any(date_str):
   )
   date_part, time_part = map(str.strip, date_str.split(","))
   tokens = _strip_accents(date_part.lower()).split()
-  first_month, second_month = month_number(tokens[0]), month_number(tokens[1])
+  first_month = month_number(tokens[0]) if not tokens[0].isdigit() else None
+  second_month = month_number(tokens[1]) if not tokens[1].isdigit() else None
 
   if second_month:
     day, month, year = int(tokens[0]), second_month, int(tokens[2])
