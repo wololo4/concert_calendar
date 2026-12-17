@@ -7,6 +7,7 @@ from urllib.parse import urljoin, urlparse
 import re
 import unicodedata
 from zoneinfo import ZoneInfo
+from utils.time import CANADA_TIMEZONES, local_datetime, to_utc
 
 UTC_TZ = ZoneInfo("UTC")
 DEFAULT_TZ = ZoneInfo("America/Toronto")
@@ -17,18 +18,7 @@ SKIP_TRIBUTES = True
 TRIBUTE = re.compile(r"\b(?:hommage|tribut|tribute)\b")
 
 # the venue line only ends with a province code: "Théâtre St-Denis, Montréal, QC"
-PROVINCE_TZ = {
-    "BC": ZoneInfo("America/Vancouver"),
-    "AB": ZoneInfo("America/Edmonton"),
-    "SK": ZoneInfo("America/Regina"),
-    "MB": ZoneInfo("America/Winnipeg"),
-    "ON": ZoneInfo("America/Toronto"),
-    "QC": ZoneInfo("America/Toronto"),
-    "NB": ZoneInfo("America/Halifax"),
-    "NS": ZoneInfo("America/Halifax"),
-    "PE": ZoneInfo("America/Halifax"),
-    "NL": ZoneInfo("America/St_Johns"),
-}
+PROVINCE_TZ = CANADA_TIMEZONES
 
 # French and English, accents stripped
 MONTHS = {
@@ -141,8 +131,8 @@ def build_event_ticketpro(events):
   cal = Calendar()
   for ev in events:
     tz = PROVINCE_TZ.get(ev["province"], DEFAULT_TZ)
-    utc_dt = datetime.combine(ev["date"], DEFAULT_TIME, tzinfo=tz).astimezone(
-        UTC_TZ
+    utc_dt = to_utc(
+        local_datetime(ev["date"], DEFAULT_TIME.hour, DEFAULT_TIME.minute, tz)
     )
 
     vevent = (

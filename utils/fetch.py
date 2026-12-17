@@ -4,7 +4,9 @@ import time
 
 import requests
 
-SESSION = requests.Session()
+from utils.http import robust_session
+
+SESSION = robust_session()
 
 DEFAULT_HEADERS = {
     "User-Agent": (

@@ -3,7 +3,7 @@ import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-import requests
+from utils.http import GitHubClient
 
 TZ = ZoneInfo("America/Toronto")
 ISSUE_TITLE = "Concert tickets"
@@ -27,32 +27,24 @@ def key(ev):
 
 
 def _api():
-  repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
-  if not (repo and token):
-    return None, None
-  return (
-      f"https://api.github.com/repos/{repo}",
-      {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
-  )
+  client = GitHubClient()
+  return client if client.configured else None
 
 
 def _find_issue(base, headers):
-  r = requests.get(
-      f"{base}/issues",
+  issues = base.get_json(
+      "/issues",
       params={"labels": ISSUE_LABEL, "state": "open", "per_page": 1},
-      headers=headers,
-      timeout=15,
   )
-  r.raise_for_status()
-  return r.json()[0] if r.json() else None
+  return issues[0] if issues else None
 
 
 def load_state():
   """{key: (date, original_line)} for every ticked box."""
-  base, headers = _api()
-  if not base:
+  client = _api()
+  if not client:
     return {}
-  issue = _find_issue(base, headers)
+  issue = _find_issue(client, None)
   state = {}
   for line in ((issue or {}).get("body") or "").splitlines():
     m = LINE_RE.match(line)
@@ -73,42 +65,67 @@ def mark_events(events, state):
 
 def sync_issue(entries, state):
   """entries: list of (event, city). Rebuilds the checklist, keeping ticks."""
-  base, headers = _api()
-  if not base:
+  client = _api()
+  if not client:
     return
   today = datetime.now(TZ).date()
   upcoming = sorted(
       ((local_date(ev), ev, city) for ev, city in entries if local_date(ev) >= today),
       key=lambda x: (x[0], str(x[1].get("SUMMARY"))),
   )
-
-  lines = ["Tick a box when you buy a ticket. The calendar updates on the next run.", ""]
-  month, seen = None, set()
+  seen = set()
+  rows = []
+  month = None
   for d, ev, city in upcoming:
-    if (d.year, d.month) != month:
-      month = (d.year, d.month)
-      lines += ["", f"### {d:%B %Y}"]
     k = key(ev)
     seen.add(k)
     box = "x" if k in state else " "
     venue = str(ev.get("LOCATION", "")).split(",")[0].strip()
-    lines.append(
+    heading = f"### {d:%B %Y}" if (d.year, d.month) != month else None
+    if heading:
+      month = (d.year, d.month)
+    line = (
         f"- [{box}] **{d:%a %b %d}** · {ev.get('SUMMARY')} · {venue} ({city})"
         f" <!-- {d.isoformat()}|{k} -->"
     )
+    rows.append((k in state, heading, line))
 
   # Keep ticks for upcoming events that vanished from the feeds (e.g. a failed scrape)
   carried = [line for k, (d, line) in state.items() if k not in seen and d >= today]
-  if carried:
-    lines += ["", "### Not in the feeds right now (kept)"] + carried
 
-  body = "\n".join(lines)[:65000]
-  issue = _find_issue(base, headers)
+  # GitHub issue bodies are limited. Keep every ticked row and carried ticket
+  # state, then fit as many unticked future rows as possible.
+  body_lines = [
+      "Tick a box when you buy a ticket. The calendar updates on the next run.",
+      "",
+  ]
+  omitted = 0
+  for ticked, heading, line in rows:
+    parts = ([] if heading is None else ["", heading]) + [line]
+    if len("\n".join(body_lines + parts)) > 64800 and not ticked:
+      omitted += 1
+      continue
+    body_lines.extend(parts)
+
+  if carried:
+    parts = ["", "### Not in the feeds right now (kept)", *carried]
+    if len("\n".join(body_lines + parts)) <= 65000:
+      body_lines.extend(parts)
+    else:
+      body_lines += ["", "### Not in the feeds right now (kept)"]
+      for line in carried:
+        if len("\n".join(body_lines + [line])) <= 65000:
+          body_lines.append(line)
+  if omitted:
+    body_lines += ["", f"_Omitted {omitted} unticked future event(s) because the issue body limit was reached._"]
+  body = "\n".join(body_lines)
+
+  issue = _find_issue(client, None)
   if issue:
     if issue["body"] != body:
-      requests.patch(f"{base}/issues/{issue['number']}", json={"body": body},
-                     headers=headers, timeout=15)
+      client.patch_json(f"/issues/{issue['number']}", {"body": body})
   else:
-    requests.post(f"{base}/issues",
-                  json={"title": ISSUE_TITLE, "body": body, "labels": [ISSUE_LABEL]},
-                  headers=headers, timeout=15)
+    client.post_json(
+        "/issues",
+        {"title": ISSUE_TITLE, "body": body, "labels": [ISSUE_LABEL]},
+    )

@@ -5,33 +5,15 @@ import re
 import sys
 from feeds import load_feeds
 from icalendar import Calendar
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util import Retry
 
 from dict.dict_venue import VENUE_ALIASE, VENUE_CITY
 from sources import SOURCES
 from tickets import load_state, mark_events, sync_issue
 from utils import report
 from utils.dedupe import dedupe_same_show
+from utils.http import robust_session
 
 CITIES = {"Montreal"}  # cities listed in the ticket checklist issue
-
-
-def get_robust_session():
-  s = requests.Session()
-  retries = Retry(
-      total=3,
-      backoff_factor=1,
-      status_forcelist=[500, 502, 503, 504, 429, 530],
-      raise_on_status=False,  # hand back the last response instead of raising
-  )
-  adapter = HTTPAdapter(
-      pool_connections=10, pool_maxsize=10, max_retries=retries
-  )
-  s.mount("https://", adapter)
-  s.mount("http://", adapter)
-  return s
 
 
 def extract_city_from_event(ev):
@@ -51,20 +33,22 @@ def extract_city_from_event(ev):
 
 def fetch_and_parse_feed(feed, session):
   """Returns (events, error). error is None when the feed succeeded."""
-  parser_name, label, url, params, parser_key = feed
   try:
-    source = SOURCES.get(parser_key)
+    source = SOURCES.get(feed.parser_key)
     if source is None:
-      msg = f"No handler for parser_key '{parser_key}' ({label})"
+      msg = f"No handler for parser_key '{feed.parser_key}' ({feed.label})"
       print(f"⚠️ {msg}")
       return [], msg
     result = source.run(feed, session)
+    events = result[0] if isinstance(result, tuple) else result
+    for ev in events:
+      ev["X-SOURCE"] = feed.parser_key
     # a source returns its events, or (events, error) when it only partly worked
     return result if isinstance(result, tuple) else (result, None)
   except Exception as e:
     # never print the Ticketmaster API key
     msg = re.sub(r"apikey=[^&\s]+", "apikey=***", str(e))
-    err = f"{parser_name} ({label}): {msg}"
+    err = f"{feed.parser_name} ({feed.label}): {msg}"
     print(f"⚠️ Error fetching/parsing {err}")
     return [], err
 
@@ -93,7 +77,7 @@ def write_calendar(path, events):
 
 def main():
   feeds = load_feeds()
-  session = get_robust_session()
+  session = robust_session()
 
   print(f"Fetching {len(feeds)} feeds safely...")
   results = [([], "not run")] * len(feeds)
@@ -107,7 +91,7 @@ def main():
       try:
         results[i] = f.result()
       except Exception as e:
-        results[i] = ([], f"{feeds[i][0]} ({feeds[i][1]}): {e}")
+        results[i] = ([], f"{feeds[i].parser_name} ({feeds[i].label}): {e}")
 
   # Same as before (unique by UID), but in feed order so the result is
   # the same on every run

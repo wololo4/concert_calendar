@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from icalendar import Calendar
 from utils.ics import ICSEventBuilder
+from utils.time import local_datetime, to_utc
 import re
 from zoneinfo import ZoneInfo
 
@@ -20,10 +21,11 @@ def build_event_manual(events):
         # YAML reads an unquoted 19:00 as minutes (1140)
         time_str = f"{time_str // 60}:{time_str % 60:02d}"
       hour, minute = map(int, str(time_str).split(":"))
-      local_dt = datetime.fromisoformat(day).replace(
-          hour=hour,
-          minute=minute,
-          tzinfo=ZoneInfo(ev.get("timezone", DEFAULT_TZ)),
+      local_dt = local_datetime(
+          day,
+          hour,
+          minute,
+          ZoneInfo(ev.get("timezone", DEFAULT_TZ)),
       )
     except Exception as e:
       print(f"⚠️ manual: skipped {ev!r} ({type(e).__name__}: {e})")

@@ -22,6 +22,15 @@ class Source:
   run: object  # (feed, session) -> events, or (events, error message)
 
 
+@dataclass(frozen=True)
+class Feed:
+  parser_name: str
+  label: str
+  url: str
+  params: dict
+  parser_key: str
+
+
 SOURCES = {}
 
 
@@ -30,7 +39,7 @@ def _add(key, make_feeds, run):
 
 
 # --- running a feed -----------------------------------------------------------
-# A feed is (parser_name, label, url, params, parser_key).
+# A feed is a Feed with parser_name, label, url, params and parser_key.
 
 def _get(session, url, headers):
   resp = session.get(url, headers=headers, timeout=15)
@@ -47,7 +56,7 @@ def _html_run(module, parse, build, fetch=None, headers=None, args=None, note=No
   """
 
   def run(feed, session):
-    _, _, url, params, _ = feed
+    url, params = feed.url, feed.params
     use = headers or DEFAULT_HEADERS
     raw = fetch(url, session, use) if fetch else _get(session, url, use)
     artists = [a.lower() for a in params.get("artists", [])]
@@ -64,7 +73,7 @@ def _html_run(module, parse, build, fetch=None, headers=None, args=None, note=No
 def _run_ticketmaster(feed, session):
   import tm_search
 
-  parser_name, _, url, params, _ = feed
+  parser_name, url, params = feed.parser_name, feed.url, feed.params
   events, errors = tm_search.fetch_events(session, url, params)
   err = None
   if errors:
@@ -75,7 +84,7 @@ def _run_ticketmaster(feed, session):
 
 def _run_tuxedobillet(feed, session):
   # read from a Firebase WebSocket: there is no HTML page to download
-  _, _, url, params, _ = feed
+  url, params = feed.url, feed.params
   mod = import_module("parser.tuxedobillet")
   shows = mod.fetch_tuxedobillet_data(url)
   parsed = mod.parse_tuxedobillet_data(
@@ -87,13 +96,13 @@ def _run_tuxedobillet(feed, session):
 def _run_manual(feed, session):
   from parser.manual import build_event_manual
 
-  return list(build_event_manual(feed[3]["events"]).walk("VEVENT"))
+  return list(build_event_manual(feed.params["events"]).walk("VEVENT"))
 
 
 def _run_festival_reminder(feed, session):
   from parser.festivals import check_festival_reminders
 
-  check_festival_reminders(feed[3]["festivals"])
+  check_festival_reminders(feed.params["festivals"])
   return []
 
 
@@ -105,7 +114,7 @@ def _single(key, field, missing, label=None, with_artists=True):
   def make(feeds, src, artists):
     if url := src.get(field):
       params = {"artists": artists} if with_artists else {}
-      feeds.append((key, label or key, url, params, key))
+      feeds.append(Feed(key, label or key, url, params, key))
     else:
       print(missing)
 
@@ -114,7 +123,7 @@ def _single(key, field, missing, label=None, with_artists=True):
 
 def _feeds_ticketmaster(feeds, src, artists):
   # One feed for everything: tm_search batches artists and cities itself.
-  feeds.append((
+  feeds.append(Feed(
       "ticketmaster",
       "ticketmaster",
       src["url"],
@@ -130,7 +139,7 @@ def _feeds_ticketmaster(feeds, src, artists):
 
 def _feeds_eventbrite(feeds, src, artists):
   for org in src.get("organizer", []):
-    feeds.append((
+    feeds.append(Feed(
         "eventbrite",
         "eventbrite",
         src["base_url"] + org,
@@ -144,7 +153,7 @@ def _feeds_lepointdevente(feeds, src, artists):
   pages = [urljoin(base, slug) for slug in src.get("venues", [])]
   pages += [urljoin(base, f"../tickets/{slug}") for slug in src.get("tickets", [])]
   for url in pages:
-    feeds.append((
+    feeds.append(Feed(
         "lepointdevente",
         url.rstrip("/").split("/")[-1],
         url,
@@ -158,7 +167,7 @@ def _feeds_progstorm(feeds, src, artists):
 
   year = determine_festival_year()
   for day in ["friday", "saturday", "sunday"]:
-    feeds.append((
+    feeds.append(Feed(
         "progstorm",
         day,
         f"{src.get('url')}/lineup{year}-{day}",
@@ -169,7 +178,7 @@ def _feeds_progstorm(feeds, src, artists):
 
 def _feeds_ticketweb(feeds, src, artists):
   for venue in src.get("venues", []):
-    feeds.append((
+    feeds.append(Feed(
         "ticketweb",
         venue.split("/")[0],
         urljoin(src["base_url"], venue),
@@ -181,7 +190,7 @@ def _feeds_ticketweb(feeds, src, artists):
 def _feeds_ticketpro(feeds, src, artists):
   # one listing page per region: ww1 Quebec, ww2 Ontario/West, ww3 Atlantic
   for url in src.get("base_urls", []):
-    feeds.append((
+    feeds.append(Feed(
         "ticketpro",
         urlparse(url).hostname.split(".")[0],
         url,
@@ -195,7 +204,7 @@ def _feeds_tuxedobillet(feeds, src, artists):
   base = src["base_url"]
   for slug in src.get("venues", []):
     url = base.format(slug) if "{}" in base else urljoin(base, slug)
-    feeds.append((
+    feeds.append(Feed(
         "tuxedobillet",
         slug,
         url,
@@ -206,12 +215,12 @@ def _feeds_tuxedobillet(feeds, src, artists):
 
 def _feeds_manual(feeds, src, artists):
   # No fetching: the events are listed right in concerts.yaml.
-  feeds.append(("manual", "manual", "", {"events": src.get("events", [])}, "manual"))
+  feeds.append(Feed("manual", "manual", "", {"events": src.get("events", [])}, "manual"))
 
 
 def _feeds_festival_reminder(feeds, src, artists):
   # No events: keeps the 'Festival checks' issue up to date.
-  feeds.append((
+  feeds.append(Feed(
       "festival_reminder",
       "reminder",
       "",

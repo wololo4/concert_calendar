@@ -25,9 +25,17 @@ def _same_act(a, b):
 
 
 def _rank(ev):
-  # lower is better: the plain ticketmaster link first, then the shortest text
+  # Prefer richer/direct sources and then the shortest description.
+  source_priority = {
+      "ticketmaster": 0,
+      "ticketweb": 1,
+      "eventbrite": 2,
+      "tuxedobillet": 3,
+  }
+  source = str(ev.get("X-SOURCE", "")).strip().lower()
   desc = str(ev.get("DESCRIPTION", ""))
-  return ("//www.ticketmaster." not in desc, len(desc))
+  plain_ticketmaster = "//www.ticketmaster." not in desc
+  return (source_priority.get(source, 50), plain_ticketmaster, len(desc))
 
 
 def dedupe_same_show(events, city_of, start_of):

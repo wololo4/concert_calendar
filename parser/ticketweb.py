@@ -7,23 +7,13 @@ import html as htmllib
 import json
 import re
 from zoneinfo import ZoneInfo
+from utils.time import CANADA_TIMEZONES
 
 MONTREAL_TZ = ZoneInfo("America/Toronto")
 UTC_TZ = ZoneInfo("UTC")
 
 # startDate has no timezone: it is venue-local, and the venue only gives its province
-REGION_TZ = {
-    "BC": ZoneInfo("America/Vancouver"),
-    "AB": ZoneInfo("America/Edmonton"),
-    "SK": ZoneInfo("America/Regina"),
-    "MB": ZoneInfo("America/Winnipeg"),
-    "ON": ZoneInfo("America/Toronto"),
-    "QC": ZoneInfo("America/Toronto"),
-    "NB": ZoneInfo("America/Halifax"),
-    "NS": ZoneInfo("America/Halifax"),
-    "PE": ZoneInfo("America/Halifax"),
-    "NL": ZoneInfo("America/St_Johns"),
-}
+REGION_TZ = CANADA_TIMEZONES
 
 
 def parse_date_any(date_str):
