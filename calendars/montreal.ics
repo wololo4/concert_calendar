@@ -9,6 +9,7 @@ DESCRIPTION:TICKET BOUGHT\n\nTickets: https://www.ticketmaster.ca/tesserac
  t-montreal-quebec-01-09-2027/event/31006541E558950F\nArtists: TesseracT\, 
  Entheos\, Sunborn
 LOCATION:Théâtre Beanfield\, 2490 Rue Notre-Dame Ouest
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | The Musical Box
@@ -20,6 +21,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.com/event/Z7r9jZ1A7ONqF\nArt
  ists: The Musical Box
 LOCATION:Salle Wilfrid- Pelletier/Place Des Arts\, 175 rue Sainte-Catherin
  e Ouest
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | The Musical Box
@@ -31,6 +33,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.com/event/Z7r9jZ1A7ONq9\nArt
  ists: The Musical Box
 LOCATION:Salle Wilfrid- Pelletier/Place Des Arts\, 175 rue Sainte-Catherin
  e Ouest
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Meridian Veil
@@ -41,6 +44,7 @@ UID:lpdv270122-extensive-enterprise-presente-meridian-veil-montreal
 DESCRIPTION:Tickets: https://lepointdevente.com/tickets/270122-extensive-e
  nterprise-presente-meridian-veil-montreal\nArtists: Meridian Veil
 LOCATION:Petit Campus\, 57-B Rue Prince-Arthur Est
+X-SOURCE:lepointdevente
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Meshuggah: The Forty-Year Anomaly w/ Testament & Blood Inca
@@ -53,6 +57,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/meshuggah-the-fortyyear-a
  nomaly-w-testament-laval-quebec-02-13-2027/event/31006554FFA9E421\nArtists
  : Meshuggah\, Testament\, Blood Incantation
 LOCATION:Place Bell\, 1950 Rue Claude-Gagne
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Northlane : The Anemoia Tour
@@ -64,6 +69,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/northlane-the-anemoia-tou
  r-montreal-quebec-03-02-2027/event/31006530CEB69EA8\nArtists: Northlane\, 
  ALLT\, Aviana\, Reliqa
 LOCATION:Théâtre Beanfield\, 2490 Rue Notre-Dame Ouest
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Polyphia: BE NOT AFRAID World Tour
@@ -75,6 +81,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/polyphia-be-not-afraid-wo
  rld-tour-montreal-quebec-03-03-2027/event/310064CAB7E169D4\nArtists: Polyp
  hia\, Intervals\, Ladrones\, RJ Pasin
 LOCATION:L'Olympia\, 1004 Sainte-Catherine Street East
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Beyond Creation
@@ -86,6 +93,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/beyond-creation-montreal-
  quebec-03-05-2027/event/31006577DB428B27\nArtists: Beyond Creation\, Decre
  pit Birth\, Vulvodynia\, Fracturus
 LOCATION:Théâtre Beanfield\, 2490 Rue Notre-Dame Ouest
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Týr & Dynazty
@@ -97,6 +105,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/tyr-dynazty-montreal-queb
  ec-03-12-2027/event/3100656CDA64A412\nArtists: Týr\, Dynazty\, Dominum\, 
  Edge of Paradise
 LOCATION:Le Studio TD\, 305\, rue Ste-Catherine Ouest
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Haken - In A Fever Dream Tour
@@ -108,6 +117,7 @@ DESCRIPTION:TICKET BOUGHT\n\nTickets: https://www.ticketmaster.ca/haken-in
  -a-fever-dream-tour-montreal-quebec-03-23-2027/event/31006550A0546CA7\nArt
  ists: Haken\, Thank You Scientist\, Einar Solberg
 LOCATION:Théâtre Beanfield\, 2490 Rue Notre-Dame Ouest
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
@@ -118,6 +128,7 @@ UID:manualdemonkingomnividetour202720270327
 DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
  nivide - Tour 2027
 LOCATION:Piranha Bar
+X-SOURCE:manual
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Welcome Back My Friends - An Evening with Emerson\, Lake & 
@@ -130,6 +141,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/welcome-back-my-friends-a
  n-evening-montreal-quebec-04-01-2027/event/310064AEE491B9D7\nArtists: Emer
  son Lake and Palmer
 LOCATION:L'Olympia\, 1004 Sainte-Catherine Street East
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | ELDER
@@ -140,6 +152,7 @@ UID:tm-LvZ18QLCMv8d7tYZMtejO
 DESCRIPTION:Tickets: https://www.universe.com/events/elder-tickets-DJK2NP?
  ref=ticketmaster\nArtists: Elder
 LOCATION:Fairmount Theatre\, 5240 Avenue du Parc
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | STEVE HACKETT - Best Of Genesis & Solo Gems Tour
@@ -151,6 +164,7 @@ DESCRIPTION:Tickets: https://ww1.ticketpro.ca/event.php?event_id=7585\nArt
  ists: STEVE HACKETT - Best Of Genesis & Solo Gems Tour\nDate on the site: 
  4 mai 2027\nStart time assumed 19:00 (not listed on the page).
 LOCATION:Théâtre St-Denis\, Montréal\, QC
+X-SOURCE:ticketpro
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | IQ à Ste-Thérèse
@@ -161,6 +175,7 @@ UID:tuxedobillet--P573fwqrvExgNLqW8iU--P5749F9LxFdo00L9ZNf
 DESCRIPTION:Tickets: https://jlcmusikproductions.tuxedobillet.com/\nArtist
  s: IQ à Ste-Thérèse
 LOCATION:Salle Jean-Michel Bergot
+X-SOURCE:tuxedobillet
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Morsefest Montreal
@@ -171,6 +186,7 @@ UID:morsefest-montreal-2027-2027-06-21
 DESCRIPTION:Morsefest Montreal\nTickets: https://morsefest.com/events/mont
  real-2027\nStart time assumed 19:00 (not listed on the page).
 LOCATION:Théâtre Paradoxe\, Montreal\, QC
+X-SOURCE:morsefest
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Morsefest Montreal
@@ -181,6 +197,7 @@ UID:morsefest-montreal-2027-2027-06-22
 DESCRIPTION:Morsefest Montreal\nTickets: https://morsefest.com/events/mont
  real-2027\nStart time assumed 19:00 (not listed on the page).
 LOCATION:Théâtre Paradoxe\, Montreal\, QC
+X-SOURCE:morsefest
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | ANNIHILUS MUNDI
@@ -190,6 +207,7 @@ DTSTAMP:20270820T200000Z
 UID:progstorm-2027-friday-5
 DESCRIPTION:TICKET BOUGHT\n\nConcert: ANNIHILUS MUNDI\nJour: Friday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | MISERERE LUMINIS
@@ -199,6 +217,7 @@ DTSTAMP:20270820T210000Z
 UID:progstorm-2027-friday-4
 DESCRIPTION:TICKET BOUGHT\n\nConcert: MISERERE LUMINIS\nJour: Friday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | FIRES IN THE DISTANCE
@@ -208,6 +227,7 @@ DTSTAMP:20270820T221500Z
 UID:progstorm-2027-friday-3
 DESCRIPTION:TICKET BOUGHT\n\nConcert: FIRES IN THE DISTANCE\nJour: Friday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | PERSEFONE
@@ -217,6 +237,7 @@ DTSTAMP:20270820T233000Z
 UID:progstorm-2027-friday-2
 DESCRIPTION:TICKET BOUGHT\n\nConcert: PERSEFONE\nJour: Friday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | FALLUJAH
@@ -226,6 +247,7 @@ DTSTAMP:20270821T010000Z
 UID:progstorm-2027-friday-1
 DESCRIPTION:TICKET BOUGHT\n\nConcert: FALLUJAH\nJour: Friday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | TO BE ANNOUNCED
@@ -235,6 +257,7 @@ DTSTAMP:20270821T023000Z
 UID:progstorm-2027-friday-0
 DESCRIPTION:TICKET BOUGHT\n\nConcert: TO BE ANNOUNCED\nJour: Friday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | TO BE ANNOUNCED
@@ -244,6 +267,7 @@ DTSTAMP:20270821T190000Z
 UID:progstorm-2027-saturday-5
 DESCRIPTION:TICKET BOUGHT\n\nConcert: TO BE ANNOUNCED\nJour: Saturday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | TO BE ANNOUNCED
@@ -253,6 +277,7 @@ DTSTAMP:20270821T200000Z
 UID:progstorm-2027-saturday-4
 DESCRIPTION:TICKET BOUGHT\n\nConcert: TO BE ANNOUNCED\nJour: Saturday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | OUTRUN THE SUNLIGHT
@@ -262,6 +287,7 @@ DTSTAMP:20270821T211500Z
 UID:progstorm-2027-saturday-3
 DESCRIPTION:TICKET BOUGHT\n\nConcert: OUTRUN THE SUNLIGHT\nJour: Saturday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | IOTUNN
@@ -271,6 +297,7 @@ DTSTAMP:20270821T223000Z
 UID:progstorm-2027-saturday-2
 DESCRIPTION:TICKET BOUGHT\n\nConcert: IOTUNN\nJour: Saturday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | MARTYR
@@ -280,6 +307,7 @@ DTSTAMP:20270822T000000Z
 UID:progstorm-2027-saturday-1
 DESCRIPTION:TICKET BOUGHT\n\nConcert: MARTYR\nJour: Saturday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | NEVERMORE
@@ -289,6 +317,7 @@ DTSTAMP:20270822T013000Z
 UID:progstorm-2027-saturday-0
 DESCRIPTION:TICKET BOUGHT\n\nConcert: NEVERMORE\nJour: Saturday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | RAPHAEL WEINROTH-BROWNE
@@ -299,6 +328,7 @@ UID:progstorm-2027-sunday-5
 DESCRIPTION:TICKET BOUGHT\n\nConcert: RAPHAEL WEINROTH-BROWNE\nJour: Sunda
  y
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | JACOB ROBERGE
@@ -308,6 +338,7 @@ DTSTAMP:20270822T200000Z
 UID:progstorm-2027-sunday-4
 DESCRIPTION:TICKET BOUGHT\n\nConcert: JACOB ROBERGE\nJour: Sunday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | IHLO
@@ -317,6 +348,7 @@ DTSTAMP:20270822T210000Z
 UID:progstorm-2027-sunday-3
 DESCRIPTION:TICKET BOUGHT\n\nConcert: IHLO\nJour: Sunday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | NATIVE CONSTRUCT
@@ -326,6 +358,7 @@ DTSTAMP:20270822T223000Z
 UID:progstorm-2027-sunday-2
 DESCRIPTION:TICKET BOUGHT\n\nConcert: NATIVE CONSTRUCT\nJour: Sunday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | EARTHSIDE
@@ -335,6 +368,7 @@ DTSTAMP:20270823T000000Z
 UID:progstorm-2027-sunday-1
 DESCRIPTION:TICKET BOUGHT\n\nConcert: EARTHSIDE\nJour: Sunday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | TO BE ANNOUNCED
@@ -344,6 +378,7 @@ DTSTAMP:20270823T013000Z
 UID:progstorm-2027-sunday-0
 DESCRIPTION:TICKET BOUGHT\n\nConcert: TO BE ANNOUNCED\nJour: Sunday
 LOCATION:CLUB SODA\, MONTRÉAL
+X-SOURCE:progstorm
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Marillion - Week End 18 & 19 Septembre 2027
@@ -355,6 +390,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/marillion-week-end-18-19-
  septembre-montreal-quebec-09-19-2027/event/31006582A93A56CF\nArtists: Mari
  llion
 LOCATION:L'Olympia\, 1004 Sainte-Catherine Street East
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Marillion - Week End 18 & 19 Septembre 2027
@@ -366,5 +402,6 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/marillion-week-end-18-19-
  septembre-montreal-quebec-09-19-2027/event/31006582A93A56CF\nArtists: Mari
  llion
 LOCATION:L'Olympia\, 1004 Sainte-Catherine Street East
+X-SOURCE:ticketmaster
 END:VEVENT
 END:VCALENDAR

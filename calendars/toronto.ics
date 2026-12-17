@@ -8,6 +8,7 @@ UID:tm-rZ7HnEZ1AfuN87
 DESCRIPTION:Tickets: https://www.ticketweb.ca/event/tesseract-entheos-sunb
  orn-the-concert-hall-tickets/14363404\nArtists: TesseracT\, Entheos
 LOCATION:The Concert Hall\, The Masonic Temple
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Meridian Veil
@@ -18,6 +19,7 @@ UID:tw15056833
 DESCRIPTION:Tickets: https://www.ticketweb.ca/event/meridian-veil-the-cave
  -tickets/15056833\nArtists: Meridian Veil
 LOCATION:The Cave\, 529 Bloor Street West
+X-SOURCE:ticketweb
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | The Musical Box: "...and then there was...PHIL"
@@ -29,6 +31,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/the-musical-box-and-then-
  there-toronto-ontario-01-29-2027/event/1000642EF36F1789\nArtists: The Musi
  cal Box
 LOCATION:The Danforth Music Hall\, 147 Danforth Ave.
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | The Musical Box: "...and then there was...PHIL"
@@ -40,6 +43,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/the-musical-box-and-then-
  there-toronto-ontario-01-30-2027/event/1000642EF37317E6\nArtists: The Musi
  cal Box
 LOCATION:The Danforth Music Hall\, 147 Danforth Ave.
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Meshuggah: The Forty-Year Anomaly w/ Testament & Blood Inca
@@ -52,6 +56,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/meshuggah-the-fortyyear-a
  nomaly-w-testament-toronto-ontario-02-12-2027/event/10006554A59A5FE7\nArti
  sts: Meshuggah\, Testament\, Blood Incantation
 LOCATION:Coca-Cola Coliseum\, 45 Manitoba Drive
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Polyphia: BE NOT AFRAID World Tour
@@ -63,6 +68,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/polyphia-be-not-afraid-wo
  rld-tour-toronto-ontario-03-02-2027/event/100064CBB9F84344\nArtists: Polyp
  hia\, Intervals\, Ladrones\, RJ Pasin
 LOCATION:The Theatre at Great Canadian Toronto\, 1133 Queens Plate Dr
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Northlane: THE ANEMOIA TOUR
@@ -74,6 +80,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/northlane-the-anemoia-tou
  r-toronto-ontario-03-03-2027/event/10006531E34E764E\nArtists: Northlane\, 
  Aviana\, ALLT\, Reliqa
 LOCATION:The Danforth Music Hall\, 147 Danforth Ave.
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | TYR & DYNAZTY
@@ -84,6 +91,7 @@ UID:tm-rZ7HnEZ1Afo787
 DESCRIPTION:Tickets: https://www.ticketweb.ca/event/tyr-dynazty-lees-palac
  e-tickets/14444404\nArtists: Týr\, Dominum\, Edge of Paradise
 LOCATION:Lee's Palace\, 529 Bloor Street West
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Haken: In A Fever Dream Tour
@@ -95,6 +103,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/haken-in-a-fever-dream-to
  ur-toronto-ontario-03-21-2027/event/10006546098BA25C\nArtists: Haken\, Tha
  nk You Scientist\, Einar Solberg
 LOCATION:The Danforth Music Hall\, 147 Danforth Ave.
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | An Evening With Emerson\, Lake & Palmer
@@ -106,6 +115,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/an-evening-with-emerson-l
  ake-palmer-mississauga-ontario-04-02-2027/event/100064A8CEC9B23B\nArtists:
   Emerson Lake and Palmer
 LOCATION:Living Arts Centre Auditorium\, 4141 Living Arts Dr
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Elder - North American Tour 2026
@@ -117,6 +127,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/elder-north-american-tour
  -2026-toronto-ontario-04-12-2027/event/100064A8A696ECC7\nArtists: Elder\, 
  Blackwater Holylight
 LOCATION:The Opera House\, 735 Queen St. E.
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Omnivide - New Death Rising
@@ -127,6 +138,7 @@ UID:manualomnividenewdeathrising20270417
 DESCRIPTION:Tickets: https://dice.fm/event/kxpbe8-new-death-rising-2027-17
  th-apr-the-garrison-toronto-tickets\nArtists: Omnivide - New Death Rising
 LOCATION:The Garrison
+X-SOURCE:manual
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Steve Hackett: Best of Genesis & Solo Gems Tour
@@ -138,6 +150,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/steve-hackett-best-of-gen
  esis-solo-toronto-ontario-05-01-2027/event/10006547B8F29044\nArtists: Stev
  e Hackett
 LOCATION:Massey Hall\, 178 Victoria St.
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Agalloch - Prepare the Ground
@@ -148,6 +161,7 @@ UID:manualagallochpreparetheground20270605
 DESCRIPTION:Tickets: https://www.preparetheground.com/\nArtists: Agalloch 
  - Prepare the Ground
 LOCATION:Lee's Palace
+X-SOURCE:manual
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Angine de Poitrine
@@ -159,5 +173,6 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/angine-de-poitrine-toront
  o-ontario-07-18-2027/event/1000654FD5B0856A\nArtists: Angine de Poitrine\,
   Voivod
 LOCATION:RBC Amphitheatre\, 909 Lakeshore Blvd. W.
+X-SOURCE:ticketmaster
 END:VEVENT
 END:VCALENDAR

@@ -9,6 +9,7 @@ UID:tm-rZ7HnEZ1A4vJPN
 DESCRIPTION:Tickets: https://www.ticketweb.ca/event/beyond-creation-the-au
  ra-the-starlite-room-tickets/15066963\nArtists: Beyond Creation
 LOCATION:The Starlite Room\, 10030 – 102 Street
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Northlane: THE ANEMOIA TOUR
@@ -20,6 +21,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/northlane-the-anemoia-tou
  r-edmonton-alberta-03-14-2027/event/11006531AE59C729\nArtists: Northlane\,
   ALLT\, Aviana\, Reliqa
 LOCATION:Midway Music Hall\, 6107-104 Street NW
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | TYR & DYNAZTY w/ Dominum & Edge of Paradise
@@ -30,6 +32,7 @@ UID:tm-rZ7HnEZ1AfoofV
 DESCRIPTION:Tickets: https://www.ticketweb.ca/event/tyr-dynazty-w-dominum-
  the-starlite-room-tickets/14451534\nArtists: Týr
 LOCATION:The Starlite Room\, 10030 – 102 Street
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
@@ -40,5 +43,6 @@ UID:manualdemonkingomnividetour202720270402
 DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
  nivide - Tour 2027
 LOCATION:Rendezvous
+X-SOURCE:manual
 END:VEVENT
 END:VCALENDAR

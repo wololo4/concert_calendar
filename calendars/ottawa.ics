@@ -9,6 +9,7 @@ DESCRIPTION:Tickets: https://www.eventbrite.ca/e/meridian-veil-unreqvited-
  serene-dark-in-ottawa-tickets-2005064470807\nArtists: Meridian Veil\, Unre
  qvited\, Serene Dark in Ottawa
 LOCATION:Rainbow Bistro\, 76 Murray St
+X-SOURCE:eventbrite
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | The Musical Box | ...and then there was... PHIL
@@ -19,6 +20,7 @@ UID:ovation0E055K20270128
 DESCRIPTION:Tickets: https://m.ovation.ca/00000V/en/Event/Tickets/?eventId
  =0E055K\nArtists: The Musical Box | ...and then there was... PHIL
 LOCATION:Salle Odyssée\, 855 boul. de la Gappe\, Gatineau
+X-SOURCE:ovation
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | TYR\,  DYNAZTY\, DOMINION\, EDGE OF PARADISE
@@ -30,6 +32,7 @@ DESCRIPTION:Tickets: https://www.eventbrite.ca/e/tyr-dynazty-dominion-edge
  -of-paradise-tickets-2004873520670\nArtists: TYR\, DYNAZTY\, DOMINION\, ED
  GE OF PARADISE
 LOCATION:Overflow Brewery\, 2477 Kaladar Ave
+X-SOURCE:eventbrite
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Angine de Poitrine
@@ -40,6 +43,7 @@ UID:tm-1Ad7Z_fGkTJq1KK
 DESCRIPTION:Tickets: https://www.ticketmaster.ca/angine-de-poitrine-ottawa
  -ontario-03-31-2027/event/3100654FE674A4D3\nArtists: Angine de Poitrine
 LOCATION:History Ottawa\, 47 Rideau Street
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Angine de Poitrine
@@ -50,6 +54,7 @@ UID:tm-1Ad7Z_fGkTJqBK_
 DESCRIPTION:Tickets: https://www.ticketmaster.ca/angine-de-poitrine-ottawa
  -ontario-04-01-2027/event/3100654FE677A4D9\nArtists: Angine de Poitrine
 LOCATION:History Ottawa\, 47 Rideau Street
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
@@ -60,6 +65,7 @@ UID:manualdemonkingomnividetour202720270418
 DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
  nivide - Tour 2027
 LOCATION:Dominion Tavern
+X-SOURCE:manual
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Steve Hackett: Best of Genesis & Solo Gems Tour
@@ -71,6 +77,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/steve-hackett-best-of-gen
  esis-solo-ottawa-ontario-05-02-2027/event/31006549C3747F74\nArtists: Steve
   Hackett
 LOCATION:Hard Rock Hotel & Casino Ottawa\, 4837 Albion Road
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | The Musical Box | ...and then there was... PHIL
@@ -81,5 +88,6 @@ UID:ovation0E05FQ20270920
 DESCRIPTION:Tickets: https://m.ovation.ca/00000V/en/Event/Tickets/?eventId
  =0E05FQ\nArtists: The Musical Box | ...and then there was... PHIL
 LOCATION:Salle Odyssée\, 855 boul. de la Gappe\, Gatineau
+X-SOURCE:ovation
 END:VEVENT
 END:VCALENDAR

@@ -9,6 +9,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/the-musical-box-and-then-
  there-quebec-quebec-01-07-2027/event/31006430BBCF7BBF\nArtists: The Musica
  l Box
 LOCATION:Théâtre Capitole\, 972 Rue Saint-Jean
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | The Musical Box... and then there was... PHIL
@@ -20,6 +21,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/the-musical-box-and-then-
  there-quebec-quebec-01-08-2027/event/31006430BBD27BC5\nArtists: The Musica
  l Box
 LOCATION:Théâtre Capitole\, 972 Rue Saint-Jean
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Meridian Veil avec Unreqvited et Seventh
@@ -30,6 +32,7 @@ UID:lpdvd7p270121001
 DESCRIPTION:Tickets: https://lepointdevente.com/tickets/d7p270121001\nArti
  sts: Meridian Veil avec Unreqvited et Seventh
 LOCATION:L'Anti Bar & Spectacles\, 251 Rue Dorchester
+X-SOURCE:lepointdevente
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | TYR et DYNAZTY avec Dominum\, Edge of Paradise
@@ -40,6 +43,7 @@ UID:lpdvd7p270311002
 DESCRIPTION:Tickets: https://lepointdevente.com/tickets/d7p270311002\nArti
  sts: TYR et DYNAZTY avec Dominum\, Edge of Paradise
 LOCATION:Salle Montaigne - Cégep Limoilou\, 7600 3e avenue est
+X-SOURCE:lepointdevente
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Haken
@@ -50,6 +54,7 @@ UID:lpdvd7p270324001
 DESCRIPTION:Tickets: https://lepointdevente.com/tickets/d7p270324001\nArti
  sts: Haken
 LOCATION:Salle Montaigne - Cégep Limoilou\, 7600 3e avenue est
+X-SOURCE:lepointdevente
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Steve Hackett
@@ -60,6 +65,7 @@ UID:tm-Z7r9jZ1AA7ord
 DESCRIPTION:Tickets: https://www.ticketmaster.ca/event/Z7r9jZ1AA7ord\nArti
  sts: Steve Hackett
 LOCATION:Palais Montcalm\, 995 Rue D'Youville
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Steve Hackett avec l'OSQ
@@ -70,6 +76,7 @@ UID:tuxedobillet--P3R7t8GNdY76EV5xOIA--P4-f0rn3qW6mALV1i3k
 DESCRIPTION:Tickets: https://palaismontcalm-pmmm.tuxedobillet.com/\nArtist
  s: Steve Hackett avec l'OSQ
 LOCATION:Palais Montcalm - Maison de la musique\, 995 place D'Youville
+X-SOURCE:tuxedobillet
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Steve Hackett avec l'OSQ
@@ -80,6 +87,7 @@ UID:tuxedobillet--P3R7t8GNdY76EV5xOIA--P4Z5skN9JkZqkpj_Am_
 DESCRIPTION:Tickets: https://palaismontcalm-pmmm.tuxedobillet.com/\nArtist
  s: Steve Hackett avec l'OSQ
 LOCATION:Palais Montcalm - Maison de la musique\, 995 place D'Youville
+X-SOURCE:tuxedobillet
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | IQ à Québec
@@ -90,5 +98,6 @@ UID:tuxedobillet--P575nzScLZ-s8zIoZYn--P5760yQE8x5Zqu5V-Ux
 DESCRIPTION:Tickets: https://jlcmusikproductions.tuxedobillet.com/\nArtist
  s: IQ à Québec
 LOCATION:Salle Dina Bélanger
+X-SOURCE:tuxedobillet
 END:VEVENT
 END:VCALENDAR

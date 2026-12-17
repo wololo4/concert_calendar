@@ -8,6 +8,7 @@ UID:tm-1k78vN4_GAG8JN9
 DESCRIPTION:Tickets: https://www.ticketmaster.ca/rush-fifty-something-vanc
  ouver-british-columbia-12-17-2026/event/110063559C4268D7\nArtists: RUSH
 LOCATION:Rogers Arena\, 800 Griffiths Way
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Beyond Creation - "The Aura" 15th Anniversary Tour
@@ -19,6 +20,7 @@ DESCRIPTION:Tickets: https://www.eventbrite.ca/e/beyond-creation-the-aura-
  15th-anniversary-tour-tickets-2005415442573\nArtists: Beyond Creation - "T
  he Aura" 15th Anniversary Tour
 LOCATION:Rickshaw Theatre\, 254 E. Hastings Street
+X-SOURCE:eventbrite
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Haken: In A Fever Dream Tour
@@ -29,6 +31,7 @@ UID:tm-rZ7HnEZ1AfJ_aN
 DESCRIPTION:Tickets: https://www.ticketweb.ca/event/haken-in-a-fever-dream
  -the-pearl-tickets/14999263\nArtists: Haken
 LOCATION:The Pearl\, 881 Granville Street
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Northlane: THE ANEMOIA TOUR
@@ -40,6 +43,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/northlane-the-anemoia-tou
  r-vancouver-british-columbia-03-16-2027/event/11006531AE81C794\nArtists: N
  orthlane\, Aviana\, ALLT\, Reliqa
 LOCATION:Commodore Ballroom\, 868 Granville St.
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | TÝR
@@ -50,6 +54,7 @@ UID:eventbrite2004976512722
 DESCRIPTION:Tickets: https://www.eventbrite.ca/e/tyr-tickets-2004976512722
  \nArtists: TÝR
 LOCATION:Rickshaw Theatre\, 254 E. Hastings Street
+X-SOURCE:eventbrite
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
@@ -60,6 +65,7 @@ UID:manualdemonkingomnividetour202720270410
 DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
  nivide - Tour 2027
 LOCATION:Astoria Pub
+X-SOURCE:manual
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Meshuggah w/ Testament
@@ -70,5 +76,6 @@ UID:tm-Z7r9jZ1AA7tAy
 DESCRIPTION:Tickets: https://www.ticketmaster.ca/event/Z7r9jZ1AA7tAy\nArti
  sts: Meshuggah\, Testament\, Blood Incantation
 LOCATION:PNE Forum\, 100 N Renfrew St
+X-SOURCE:ticketmaster
 END:VEVENT
 END:VCALENDAR

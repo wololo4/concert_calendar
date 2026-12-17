@@ -8,6 +8,7 @@ UID:tw15066163
 DESCRIPTION:Tickets: https://www.ticketweb.ca/event/beyond-creation-decrep
  it-sidestage-tickets/15066163\nArtists: Beyond Creation
 LOCATION:Sidestage\, 700 Osborne St
+X-SOURCE:ticketweb
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Tyr | Dynazty presented by Ninjacat Productions
@@ -19,6 +20,7 @@ DESCRIPTION:Tickets: https://www.ticketweb.ca/event/tyr-dynazty-presented-
  by-pyramid-cabaret-tickets/14449414\nArtists: Týr\, Dominum\, Edge of Par
  adise
 LOCATION:Pyramid Cabaret\, 176 Fort Street
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
@@ -29,6 +31,7 @@ UID:manualdemonkingomnividetour202720270331
 DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
  nivide - Tour 2027
 LOCATION:Sidestage
+X-SOURCE:manual
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Angine de Poitrine\, Presented by Winnipeg Folk Festival
@@ -40,6 +43,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/angine-de-poitrine-presen
  ted-by-winnipeg-winnipeg-manitoba-04-06-2027/event/1100654FACA9C8DD\nArtis
  ts: Angine de Poitrine\, Winnipeg Folk Festival Concerts
 LOCATION:Burton Cummings Theatre\, 364 Smith St.
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Angine de Poitrine\, Presented by Winnipeg Folk Festival
@@ -51,5 +55,6 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/angine-de-poitrine-presen
  ted-by-winnipeg-winnipeg-manitoba-04-07-2027/event/1100654FACABC8E9\nArtis
  ts: Angine de Poitrine\, Winnipeg Folk Festival Concerts
 LOCATION:Burton Cummings Theatre\, 364 Smith St.
+X-SOURCE:ticketmaster
 END:VEVENT
 END:VCALENDAR

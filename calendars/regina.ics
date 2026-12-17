@@ -10,6 +10,7 @@ DESCRIPTION:Tickets: https://theexchangelive.ca/event-calendar/post/beyond
  creation27\nArtists: Beyond Creation 'The Aura' 15th Anniversary Tour w/De
  crepit Birth\, Vulvodynia
 LOCATION:The Exchange\, Regina\, SK
+X-SOURCE:theexchangelive
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
@@ -20,5 +21,6 @@ UID:manualdemonkingomnividetour202720270413
 DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
  nivide - Tour 2027
 LOCATION:The Exchange
+X-SOURCE:manual
 END:VEVENT
 END:VCALENDAR

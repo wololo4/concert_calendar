@@ -9,6 +9,7 @@ UID:tm-rZ7HnEZ1A4vJPS
 DESCRIPTION:Tickets: https://www.ticketweb.ca/event/beyond-creation-the-au
  ra-dickens-pub-tickets/15066973\nArtists: Beyond Creation
 LOCATION:Dickens Pub\, 1000 9th Avenue SW
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Northlane: THE ANEMOIA TOUR
@@ -20,6 +21,7 @@ DESCRIPTION:Tickets: https://www.ticketmaster.ca/northlane-the-anemoia-tou
  r-calgary-alberta-03-13-2027/event/11006531ADEBC5EA\nArtists: Northlane\, 
  Aviana\, ALLT\, Reliqa
 LOCATION:The Palace Theatre\, 219 - 8th Ave SW
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Angine de Poitrine
@@ -30,6 +32,7 @@ UID:tm-1Av7Z_fGkXPS5xU
 DESCRIPTION:Tickets: https://www.ticketmaster.ca/angine-de-poitrine-calgar
  y-alberta-03-28-2027/event/1100654FA5CCB8B6\nArtists: Angine de Poitrine
 LOCATION:Grey Eagle Event Centre\, 3775 Grey Eagle Drive
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Angine de Poitrine
@@ -40,6 +43,7 @@ UID:tm-1Av7Z_fGkXc5HIN
 DESCRIPTION:Tickets: https://www.ticketmaster.ca/angine-de-poitrine-calgar
  y-alberta-03-29-2027/event/1100654FAD2FCA23\nArtists: Angine de Poitrine
 LOCATION:Grey Eagle Event Centre\, 3775 Grey Eagle Drive
+X-SOURCE:ticketmaster
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:🎵 | Demon King + Omnivide - Tour 2027
@@ -50,5 +54,6 @@ UID:manualdemonkingomnividetour202720270403
 DESCRIPTION:Tickets: manual entry no tickets yet\nArtists: Demon King + Om
  nivide - Tour 2027
 LOCATION:Blox
+X-SOURCE:manual
 END:VEVENT
 END:VCALENDAR
