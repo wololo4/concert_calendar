@@ -50,7 +50,8 @@ def _events(data):
         kinds = [kinds] if isinstance(kinds, str) else kinds
         if any(str(k).endswith("Event") for k in kinds):
             yield data
-        yield from _events(data.get("@graph", []))
+        for value in data.values():
+            yield from _events(value)
 
 
 def _performers(event):
