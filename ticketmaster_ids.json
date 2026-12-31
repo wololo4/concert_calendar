@@ -199,8 +199,13 @@
    ]
   },
   "frost*": {
-   "checked": "2026-11-27",
-   "ids": []
+   "checked": "2026-12-31",
+   "ids": [
+    "K8vZ9178-y7",
+    "K8vZ917jRXf",
+    "K8vZ917js4V",
+    "K8vZ917rGqf"
+   ]
   },
   "gojira": {
    "checked": "2026-11-06",
